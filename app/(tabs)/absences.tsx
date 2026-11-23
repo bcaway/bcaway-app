@@ -17,7 +17,6 @@ import { useTheme } from '../../src/context/ThemeContext';
 import { AbsenceListItem } from '../../src/components/common/AbsenceListItem';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { BCAwayLoading } from '../../src/components/common/BCAwayLoading';
-import { DocFreshnessBanner } from '../../src/components/common/DocFreshnessBanner';
 import { AbsenceBoardView } from '../../src/components/board/AbsenceBoardView';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -91,6 +90,8 @@ export default function AbsencesScreen() {
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             {activeTab === 'board'
               ? `${boardPosts.length} crowdsourced upcoming ${boardPosts.length === 1 ? 'absence' : 'absences'}`
+              : syncMetadata && !syncMetadata.isUpdatedForToday
+              ? "Teacher absences for today haven't been updated"
               : absentTeachers.length > 0
               ? `${absentTeachers.length} ${absentTeachers.length === 1 ? 'teacher' : 'teachers'} absent today`
               : 'All faculty present today'}
@@ -236,8 +237,6 @@ export default function AbsencesScreen() {
         }
       >
         <View style={styles.wrapper}>
-          <DocFreshnessBanner syncMetadata={syncMetadata} onPressRefresh={onRefresh} />
-
           {isLoading && !refreshing ? (
             <View style={styles.loadingContainer}>
               <BCAwayLoading />
@@ -295,7 +294,7 @@ export default function AbsencesScreen() {
                   searchQuery
                     ? '🔍'
                     : syncMetadata && !syncMetadata.isUpdatedForToday
-                    ? '⏳'
+                    ? '📋'
                     : '🎉'
                 }
                 title={
@@ -309,9 +308,7 @@ export default function AbsencesScreen() {
                   searchQuery
                     ? `No teacher absences match "${searchQuery}".`
                     : syncMetadata && !syncMetadata.isUpdatedForToday
-                    ? `Teacher absences for today haven't been published yet${
-                        syncMetadata.docDate ? ` (last sheet was ${syncMetadata.docDate})` : ''
-                      }. We're checking for updates every few minutes.`
+                    ? "Teacher absences for today haven't been updated yet."
                     : 'No faculty absences reported today.'
                 }
               />

@@ -21,7 +21,6 @@ import { TodaySchedule } from '../../src/components/schedule/TodaySchedule';
 import { PeriodWithStatus } from '../../src/types';
 import { BCAwayLogo } from '../../src/components/common/BCAwayLogo';
 import { LoadingScreen } from '../../src/components/common/LoadingScreen';
-import { DocFreshnessBanner } from '../../src/components/common/DocFreshnessBanner';
 
 export default function TodayScreen() {
   const router = useRouter();
@@ -136,9 +135,6 @@ export default function TodayScreen() {
             <Text style={[styles.greeting, { color: colors.textPrimary }]}>{greeting}</Text>
           </View>
 
-          {/* Doc Freshness Alert Banner */}
-          <DocFreshnessBanner syncMetadata={syncMetadata} onPressRefresh={onRefresh} />
-
           {/* Section: Teacher Absences */}
           <View style={styles.sectionHeaderRow}>
             <View style={styles.sectionTitleGroup}>
@@ -231,10 +227,10 @@ export default function TodayScreen() {
                 }}
                 activeOpacity={0.7}
               >
-                <Text style={styles.heroEmoji}>⏳</Text>
-                <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>Absences Pending</Text>
+                <Text style={styles.heroEmoji}>📋</Text>
+                <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>Absences Not Updated Yet</Text>
                 <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
-                  Teacher absences for today haven't been updated yet
+                  Teacher absences for today haven't been updated
                 </Text>
               </TouchableOpacity>
             ) : absentTeachers.length === 0 ? (
