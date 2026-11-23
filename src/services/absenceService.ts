@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { TeacherAbsence } from '../types';
+import { TeacherAbsence, SyncMetadata } from '../types';
 import { getAllTeachers, normalizeAbsencesWithTeachers } from './teacherService';
 
 interface SupabaseTeacherAbsenceRow {
@@ -203,6 +203,40 @@ export async function getTeacherAbsences(forceRefresh: boolean = false): Promise
     console.warn('[AbsenceService] Could not normalize with teachers:', err);
     cachedAbsences = { data: rawAbsences, timestamp: Date.now() };
     return rawAbsences;
+  }
+}
+
+/**
+ * Queries the latest doc synchronization metadata.
+ */
+export async function getSyncMetadata(): Promise<SyncMetadata | null> {
+  try {
+    const { data, error } = await supabase
+      .from('sync_metadata')
+      .select('id, doc_date, today_date, is_updated_for_today, last_synced_at, absence_count, raw_header_text, sync_status')
+      .eq('id', 1)
+      .maybeSingle();
+
+    if (error) {
+      console.warn('[AbsenceService] Error fetching sync_metadata:', error);
+      return null;
+    }
+
+    if (!data) return null;
+
+    return {
+      id: data.id,
+      docDate: data.doc_date,
+      todayDate: data.today_date,
+      isUpdatedForToday: Boolean(data.is_updated_for_today),
+      lastSyncedAt: data.last_synced_at,
+      absenceCount: data.absence_count ?? 0,
+      rawHeaderText: data.raw_header_text,
+      syncStatus: data.sync_status || 'ok',
+    };
+  } catch (err) {
+    console.warn('[AbsenceService] Exception fetching sync_metadata:', err);
+    return null;
   }
 }
 

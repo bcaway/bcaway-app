@@ -33,3 +33,33 @@ export interface Teacher {
   createdAt?: string;
   updatedAt?: string;
 }
+
+export interface SyncMetadata {
+  id: number;
+  docDate: string;
+  todayDate: string;
+  isUpdatedForToday: boolean;
+  lastSyncedAt: string;
+  absenceCount: number;
+  rawHeaderText: string | null;
+  syncStatus: string;
+}
+
+export type AbsenceBoardSourceType = 'in_class' | 'schoology' | 'email' | 'other';
+
+export interface AbsenceBoardPost {
+  id: string;
+  teacherId: string | null;
+  teacherName: string;
+  targetDate: string; // YYYY-MM-DD
+  periodsImpacted: string;
+  sourceType: AbsenceBoardSourceType;
+  notes?: string | null;
+  submittedBy?: string;
+  confirmationCount: number;
+  reportCount: number;
+  status: 'active' | 'official_confirmed' | 'expired' | 'hidden';
+  createdAt: string;
+  updatedAt: string;
+  isConfirmedByMe?: boolean;
+}

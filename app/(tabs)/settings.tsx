@@ -233,7 +233,7 @@ export default function SettingsScreen() {
           {/* App Info Footer */}
           <View style={styles.footerContainer}>
             <Text style={[styles.footerVersion, { color: colors.textMuted }]}>
-              BCAway {Constants.expoConfig?.version ?? '1.1.2'}
+              BCAway {Constants.expoConfig?.version ?? '2.0.0'}
             </Text>
             <Text style={[styles.footerDeveloper, { color: colors.textTertiary || colors.textMuted }]}>
               Developed by Kabir Sekhon

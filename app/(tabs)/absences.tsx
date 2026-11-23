@@ -17,6 +17,8 @@ import { useTheme } from '../../src/context/ThemeContext';
 import { AbsenceListItem } from '../../src/components/common/AbsenceListItem';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { BCAwayLoading } from '../../src/components/common/BCAwayLoading';
+import { DocFreshnessBanner } from '../../src/components/common/DocFreshnessBanner';
+import { AbsenceBoardView } from '../../src/components/board/AbsenceBoardView';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function AbsencesScreen() {
@@ -25,6 +27,9 @@ export default function AbsencesScreen() {
   const {
     absentTeachers,
     starredAbsences,
+    syncMetadata,
+    isDocUpdatedForToday,
+    boardPosts,
     absencesLoading: isLoading,
     absencesError: error,
     refreshAll: refresh,
@@ -32,6 +37,7 @@ export default function AbsencesScreen() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [activeTab, setActiveTab] = useState<'official' | 'board'>('official');
 
   const starredTeacherNames = useMemo(() => {
     return new Set(starredAbsences.map(a => a.teacher.trim().toLowerCase()));
@@ -83,55 +89,133 @@ export default function AbsencesScreen() {
           </Text>
           <Text style={[styles.title, { color: colors.textPrimary }]}>Absences</Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            {absentTeachers.length > 0
+            {activeTab === 'board'
+              ? `${boardPosts.length} crowdsourced upcoming ${boardPosts.length === 1 ? 'absence' : 'absences'}`
+              : absentTeachers.length > 0
               ? `${absentTeachers.length} ${absentTeachers.length === 1 ? 'teacher' : 'teachers'} absent today`
               : 'All faculty present today'}
           </Text>
 
-          {/* Search Box */}
-          <View style={[styles.searchBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
-            <Ionicons
-              name="search"
-              size={18}
-              color={colors.textSecondary}
-              style={styles.searchIcon}
-            />
-            <TextInput
-              style={[styles.searchInput, { color: colors.textPrimary }]}
-              placeholder="Search faculty or period..."
-              placeholderTextColor={colors.textMuted}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              clearButtonMode="never"
-              returnKeyType="search"
-              autoCorrect={false}
-              autoCapitalize="none"
-            />
-            {searchQuery.length > 0 && (
-              <TouchableOpacity
-                onPress={() => setSearchQuery('')}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                style={styles.clearButton}
+          {/* Segmented Control */}
+          <View style={[styles.segmentedControl, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
+            <TouchableOpacity
+              style={[
+                styles.segmentTab,
+                activeTab === 'official' && [styles.segmentTabActive, { backgroundColor: colors.card }],
+              ]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setActiveTab('official');
+              }}
+              activeOpacity={0.7}
+            >
+              <Ionicons
+                name="newspaper-outline"
+                size={14}
+                color={activeTab === 'official' ? colors.primary : colors.textSecondary}
+                style={{ marginRight: 6 }}
+              />
+              <Text
+                style={[
+                  styles.segmentText,
+                  { color: activeTab === 'official' ? colors.textPrimary : colors.textSecondary },
+                  activeTab === 'official' && styles.segmentTextActive,
+                ]}
               >
-                <Ionicons
-                  name="close-circle"
-                  size={16}
-                  color={colors.textMuted}
-                />
-              </TouchableOpacity>
-            )}
+                Today (Official)
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.segmentTab,
+                activeTab === 'board' && [styles.segmentTabActive, { backgroundColor: colors.card }],
+              ]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setActiveTab('board');
+              }}
+              activeOpacity={0.7}
+            >
+              <Ionicons
+                name="people-outline"
+                size={14}
+                color={activeTab === 'board' ? colors.primary : colors.textSecondary}
+                style={{ marginRight: 6 }}
+              />
+              <Text
+                style={[
+                  styles.segmentText,
+                  { color: activeTab === 'board' ? colors.textPrimary : colors.textSecondary },
+                  activeTab === 'board' && styles.segmentTextActive,
+                ]}
+              >
+                Absence Board
+              </Text>
+              {boardPosts.length > 0 && (
+                <View
+                  style={[
+                    styles.badgePill,
+                    { backgroundColor: activeTab === 'board' ? colors.primary : colors.borderStrong },
+                  ]}
+                >
+                  <Text style={styles.badgePillText}>{boardPosts.length}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
           </View>
 
-          {searchQuery.trim().length > 0 && (
-            <Text style={[styles.searchMeta, { color: colors.textSecondary }]}>
-              Showing {totalFilteredCount} of {absentTeachers.length}{' '}
-              {absentTeachers.length === 1 ? 'teacher' : 'teachers'}
-            </Text>
+          {activeTab === 'official' && (
+            <>
+              {/* Search Box */}
+              <View style={[styles.searchBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
+                <Ionicons
+                  name="search"
+                  size={18}
+                  color={colors.textSecondary}
+                  style={styles.searchIcon}
+                />
+                <TextInput
+                  style={[styles.searchInput, { color: colors.textPrimary }]}
+                  placeholder="Search faculty or period..."
+                  placeholderTextColor={colors.textMuted}
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  clearButtonMode="never"
+                  returnKeyType="search"
+                  autoCorrect={false}
+                  autoCapitalize="none"
+                />
+                {searchQuery.length > 0 && (
+                  <TouchableOpacity
+                    onPress={() => setSearchQuery('')}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    style={styles.clearButton}
+                  >
+                    <Ionicons
+                      name="close-circle"
+                      size={16}
+                      color={colors.textMuted}
+                    />
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              {searchQuery.trim().length > 0 && (
+                <Text style={[styles.searchMeta, { color: colors.textSecondary }]}>
+                  Showing {totalFilteredCount} of {absentTeachers.length}{' '}
+                  {absentTeachers.length === 1 ? 'teacher' : 'teachers'}
+                </Text>
+              )}
+            </>
           )}
         </View>
       </View>
 
-      <ScrollView
+      {activeTab === 'board' ? (
+        <AbsenceBoardView />
+      ) : (
+        <ScrollView
         style={[styles.container, { backgroundColor: colors.background }]}
         contentContainerStyle={[
           styles.content,
@@ -152,6 +236,8 @@ export default function AbsencesScreen() {
         }
       >
         <View style={styles.wrapper}>
+          <DocFreshnessBanner syncMetadata={syncMetadata} onPressRefresh={onRefresh} />
+
           {isLoading && !refreshing ? (
             <View style={styles.loadingContainer}>
               <BCAwayLoading />
@@ -205,15 +291,27 @@ export default function AbsencesScreen() {
           ) : (
             <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <EmptyState
-                icon={searchQuery ? '🔍' : '🎉'}
+                icon={
+                  searchQuery
+                    ? '🔍'
+                    : syncMetadata && !syncMetadata.isUpdatedForToday
+                    ? '⏳'
+                    : '🎉'
+                }
                 title={
                   searchQuery
                     ? 'No matching faculty'
+                    : syncMetadata && !syncMetadata.isUpdatedForToday
+                    ? 'Absences not updated yet'
                     : 'All teachers present!'
                 }
                 subtitle={
                   searchQuery
                     ? `No teacher absences match "${searchQuery}".`
+                    : syncMetadata && !syncMetadata.isUpdatedForToday
+                    ? `Teacher absences for today haven't been published yet${
+                        syncMetadata.docDate ? ` (last sheet was ${syncMetadata.docDate})` : ''
+                      }. We're checking for updates every few minutes.`
                     : 'No faculty absences reported today.'
                 }
               />
@@ -221,6 +319,7 @@ export default function AbsencesScreen() {
           )}
         </View>
       </ScrollView>
+      )}
     </View>
   );
 }
@@ -254,6 +353,46 @@ const styles = StyleSheet.create({
     marginTop: 3,
     marginBottom: 14,
     letterSpacing: -0.2,
+  },
+  segmentedControl: {
+    flexDirection: 'row',
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 3,
+    marginBottom: 14,
+  },
+  segmentTab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+    borderRadius: 9,
+  },
+  segmentTabActive: {
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  segmentText: {
+    fontSize: 13,
+    fontWeight: '600',
+    letterSpacing: -0.1,
+  },
+  segmentTextActive: {
+    fontWeight: '700',
+  },
+  badgePill: {
+    marginLeft: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 10,
+  },
+  badgePillText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
   },
   searchBox: {
     flexDirection: 'row',
