@@ -25,6 +25,10 @@ export default function TabLayout() {
           <NativeTabs.Trigger.Label>Absences</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf="person.2" />
         </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="board">
+          <NativeTabs.Trigger.Label>Board</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="list.clipboard" />
+        </NativeTabs.Trigger>
         <NativeTabs.Trigger name="settings">
           <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf="gearshape" />
@@ -76,6 +80,19 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
               name={focused ? 'people' : 'people-outline'}
+              size={size - 2}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="board"
+        options={{
+          title: 'Board',
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? 'clipboard' : 'clipboard-outline'}
               size={size - 2}
               color={color}
             />

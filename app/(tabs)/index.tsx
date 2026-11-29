@@ -17,6 +17,7 @@ import { useData } from '../../src/context/DataContext';
 import { useTheme } from '../../src/context/ThemeContext';
 import { getGreeting, getCurrentTimeStr, timeToSeconds, getPassingTimeStatus } from '../../src/utils/time';
 import { formatPeriodsImpacted, getAbsentTeachersForPeriod } from '../../src/services/absenceService';
+import { getTodayDateStringNY } from '../../src/services/absenceBoardService';
 import { TodaySchedule } from '../../src/components/schedule/TodaySchedule';
 import { PeriodWithStatus } from '../../src/types';
 import { BCAwayLogo } from '../../src/components/common/BCAwayLogo';
@@ -97,7 +98,7 @@ export default function TodayScreen() {
         ...(Array.isArray(t.aliases) ? t.aliases.map(a => a.trim().toLowerCase()) : []),
       ])
     );
-    const today = format(new Date(), 'yyyy-MM-dd');
+    const today = getTodayDateStringNY();
     return boardPosts.filter(
       p => p.targetDate > today && starredNames.has(p.teacherName.trim().toLowerCase())
     );
@@ -269,7 +270,7 @@ export default function TodayScreen() {
               ]}
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                router.push('/(tabs)/absences');
+                router.push('/(tabs)/board' as any);
               }}
               activeOpacity={0.75}
             >
@@ -279,7 +280,7 @@ export default function TodayScreen() {
               <View style={styles.boardTeaserTextGroup}>
                 <View style={styles.boardTeaserHeaderRow}>
                   <Text style={[styles.boardTeaserBadge, { color: colors.primary }]}>
-                    UPCOMING ON ABSENCE BOARD
+                    UPCOMING ON BOARD
                   </Text>
                   <Text style={[styles.boardTeaserDate, { color: colors.textSecondary }]}>
                     {(() => {
@@ -293,13 +294,12 @@ export default function TodayScreen() {
                   </Text>
                 </View>
                 <Text style={[styles.boardTeaserTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-                  {upcomingStarredBoardPosts[0].teacherName} reported absent
+                  {upcomingStarredBoardPosts[0].teacherName}
                 </Text>
                 <Text style={[styles.boardTeaserSubtitle, { color: colors.textSecondary }]} numberOfLines={1}>
-                  {formatPeriodsImpacted(upcomingStarredBoardPosts[0].periodsImpacted)} •{' '}
-                  {upcomingStarredBoardPosts[0].confirmationCount >= 3 ? 'Community Confirmed' : 'Student Report'}
+                  {formatPeriodsImpacted(upcomingStarredBoardPosts[0].periodsImpacted)}
                   {upcomingStarredBoardPosts.length > 1
-                    ? ` (+${upcomingStarredBoardPosts.length - 1} more)`
+                    ? ` • +${upcomingStarredBoardPosts.length - 1} more`
                     : ''}
                 </Text>
               </View>

@@ -4,7 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SchedulePeriod, DaySchedule, TeacherAbsence, Teacher, SyncMetadata, AbsenceBoardPost } from '../types';
 import { getScheduleForDate, getCurrentPeriodInfo } from '../services/scheduleService';
 import { getTeacherAbsences, clearAbsenceCache, getSyncMetadata } from '../services/absenceService';
-import { getAbsenceBoardPosts, toggleConfirmation } from '../services/absenceBoardService';
+import { getAbsenceBoardPosts, checkUserBanned } from '../services/absenceBoardService';
 import {
   getAllTeachers,
   getUserStarredTeacherIds,
@@ -49,8 +49,8 @@ export interface DataContextValue {
   boardPosts: AbsenceBoardPost[];
   boardLoading: boolean;
   boardError: Error | null;
+  isBannedFromBoard: boolean;
   refreshBoardPosts: () => Promise<void>;
-  togglePostConfirmation: (postId: string) => Promise<boolean>;
 
   // Readiness for initial app display
   isReady: boolean;
@@ -87,6 +87,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [boardPosts, setBoardPosts] = useState<AbsenceBoardPost[]>([]);
   const [boardLoading, setBoardLoading] = useState(true);
   const [boardError, setBoardError] = useState<Error | null>(null);
+  const [isBannedFromBoard, setIsBannedFromBoard] = useState(false);
 
   const [isReady, setIsReady] = useState(false);
   const inFlightRefresh = useRef<Promise<void> | null>(null);
@@ -172,8 +173,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const refreshBoardPosts = useCallback(async (): Promise<void> => {
     try {
       setBoardLoading(true);
-      const posts = await getAbsenceBoardPosts(userId);
+      const [posts, banned] = await Promise.all([
+        getAbsenceBoardPosts(),
+        checkUserBanned(userId),
+      ]);
       setBoardPosts(posts);
+      setIsBannedFromBoard(banned);
       setBoardError(null);
     } catch (err) {
       console.warn('[DataContext] Error refreshing board posts:', err);
@@ -182,45 +187,6 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setBoardLoading(false);
     }
   }, [userId]);
-
-  // Toggle user's confirmation on a board post
-  const togglePostConfirmation = useCallback(async (postId: string): Promise<boolean> => {
-    if (!userId) return false;
-    const currentPost = boardPosts.find(p => p.id === postId);
-    if (!currentPost) return false;
-    const wasConfirmed = Boolean(currentPost.isConfirmedByMe);
-
-    // Optimistic update
-    setBoardPosts(prev =>
-      prev.map(p =>
-        p.id === postId
-          ? {
-              ...p,
-              isConfirmedByMe: !wasConfirmed,
-              confirmationCount: Math.max(0, p.confirmationCount + (wasConfirmed ? -1 : 1)),
-            }
-          : p
-      )
-    );
-
-    const success = await toggleConfirmation(postId, userId, wasConfirmed);
-    if (!success) {
-      // Revert on failure
-      setBoardPosts(prev =>
-        prev.map(p =>
-          p.id === postId
-            ? {
-                ...p,
-                isConfirmedByMe: wasConfirmed,
-                confirmationCount: currentPost.confirmationCount,
-              }
-            : p
-        )
-      );
-      return false;
-    }
-    return true;
-  }, [userId, boardPosts]);
 
   // Global refetch that fetches schedule + absences + teachers + stars
   const refreshAll = useCallback(async (): Promise<void> => {
@@ -231,13 +197,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const task = (async () => {
       try {
         const today = new Date();
-        const [schedResult, absResult, teachersResult, starsResult, metaResult, boardResult] = await Promise.allSettled([
+        const [schedResult, absResult, teachersResult, starsResult, metaResult, boardResult, bannedResult] = await Promise.allSettled([
           getScheduleForDate(today, true),
           getTeacherAbsences(true),
           getAllTeachers(true),
           userId ? getUserStarredTeacherIds(userId, true) : Promise.resolve([]),
           getSyncMetadata(),
-          getAbsenceBoardPosts(userId),
+          getAbsenceBoardPosts(),
+          checkUserBanned(userId),
         ]);
 
         if (schedResult.status === 'fulfilled') {
@@ -285,6 +252,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
           setBoardError(null);
         } else {
           console.warn('[DataContext] Error refreshing board posts:', boardResult.reason);
+        }
+
+        if (bannedResult.status === 'fulfilled') {
+          setIsBannedFromBoard(bannedResult.value);
         }
 
         lastFetchedDate.current = new Date().toDateString();
@@ -346,8 +317,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
             getSyncMetadata().then(meta => {
               if (meta) setSyncMetadata(meta);
             }),
-            getAbsenceBoardPosts(userId).then(loadedPosts => {
+            getAbsenceBoardPosts().then(loadedPosts => {
               setBoardPosts(loadedPosts);
+              setBoardLoading(false);
+            }),
+            checkUserBanned(userId).then(banned => {
+              setIsBannedFromBoard(banned);
             }),
           ]),
           new Promise(resolve => setTimeout(resolve, 3500)),
@@ -377,6 +352,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       clearAbsenceCache();
       setAbsentTeachers([]);
       setStarredTeacherIds([]);
+      setBoardPosts([]);
+      setIsBannedFromBoard(false);
       setAbsencesError(null);
     }
   }, [session, refreshAll]);
@@ -418,15 +395,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
         { event: '*', schema: 'public', table: 'absence_board_posts' },
         () => {
           console.log('[Realtime] absence_board_posts changed');
-          getAbsenceBoardPosts(userId).then(setBoardPosts).catch(() => {});
+          getAbsenceBoardPosts().then(setBoardPosts).catch(() => {});
         }
       )
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'absence_board_confirmations' },
+        { event: '*', schema: 'public', table: 'banned_users' },
         () => {
-          console.log('[Realtime] absence_board_confirmations changed');
-          getAbsenceBoardPosts(userId).then(setBoardPosts).catch(() => {});
+          console.log('[Realtime] banned_users changed');
+          checkUserBanned(userId).then(setIsBannedFromBoard).catch(() => {});
         }
       )
       .subscribe();
@@ -434,7 +411,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [refreshAll]);
+  }, [refreshAll, userId]);
 
   // Update current period every 30 seconds centrally
   useEffect(() => {
@@ -494,8 +471,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
         boardPosts,
         boardLoading,
         boardError,
+        isBannedFromBoard,
         refreshBoardPosts,
-        togglePostConfirmation,
         isReady,
         refreshAll,
       }}

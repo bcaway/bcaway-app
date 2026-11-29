@@ -26,6 +26,7 @@ export interface PeriodWithStatus {
   isPast: boolean;
   absentCount?: number;
 }
+
 export interface Teacher {
   id: string;
   name: string;
@@ -45,21 +46,15 @@ export interface SyncMetadata {
   syncStatus: string;
 }
 
-export type AbsenceBoardSourceType = 'in_class' | 'schoology' | 'email' | 'other';
-
 export interface AbsenceBoardPost {
   id: string;
   teacherId: string | null;
   teacherName: string;
   targetDate: string; // YYYY-MM-DD
   periodsImpacted: string;
-  sourceType: AbsenceBoardSourceType;
-  notes?: string | null;
-  submittedBy?: string;
-  confirmationCount: number;
-  reportCount: number;
   status: 'active' | 'official_confirmed' | 'expired' | 'hidden';
   createdAt: string;
   updatedAt: string;
-  isConfirmedByMe?: boolean;
 }
+
+export type BoardReportType = 'delete' | 'change_periods';
