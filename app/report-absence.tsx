@@ -28,12 +28,12 @@ import {
   PeriodSelectorCard,
   PeriodSelectionMode,
 } from '../src/components/board/PeriodSelectorCard';
+import { CalendarPickerModal } from '../src/components/board/CalendarPickerModal';
 
 /**
  * Formats raw numeric/slash date entry into MM/DD/YYYY as the user types.
  */
 function formatDateEntry(raw: string): string {
-  // Allow pasted YYYY-MM-DD directly
   if (/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) {
     const parsedIso = parse(raw.trim(), 'yyyy-MM-dd', new Date());
     if (isValid(parsedIso)) {
@@ -57,7 +57,6 @@ function parseStrictInputDate(input: string): string | null {
   const parsed = parse(trimmed, 'MM/dd/yyyy', new Date());
   if (!isValid(parsed)) return null;
 
-  // Reject rollover dates like 02/30/2026
   if (format(parsed, 'MM/dd/yyyy') !== trimmed) return null;
 
   return format(parsed, 'yyyy-MM-dd');
@@ -78,6 +77,7 @@ export default function ReportAbsenceScreen() {
   const [teacherSearch, setTeacherSearch] = useState('');
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
   const [dateInput, setDateInput] = useState('');
+  const [calendarVisible, setCalendarVisible] = useState(false);
   const [periodMode, setPeriodMode] = useState<PeriodSelectionMode>(null);
   const [selectedPeriods, setSelectedPeriods] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -145,6 +145,18 @@ export default function ReportAbsenceScreen() {
     );
   };
 
+  const handleSelectCalendarDate = (isoDate: string) => {
+    try {
+      const parsed = parse(isoDate, 'yyyy-MM-dd', new Date());
+      if (isValid(parsed)) {
+        setDateInput(format(parsed, 'MM/dd/yyyy'));
+        setSubmitError(null);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   const handleSubmit = async () => {
     if (!canSubmit || !selectedTeacher || !parsedIsoDate || !user?.id) return;
     setSubmitError(null);
@@ -183,9 +195,9 @@ export default function ReportAbsenceScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        {/* Top Header */}
+        {/* Top Header (Matches starred-teachers.tsx) */}
         <View style={[styles.header, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-          <View style={styles.headerRow}>
+          <View style={[styles.headerRow, !selectedTeacher && { marginBottom: 14 }]}>
             {Platform.OS !== 'ios' && (
               <TouchableOpacity
                 style={styles.backButton}
@@ -198,39 +210,126 @@ export default function ReportAbsenceScreen() {
             )}
             <View style={styles.headerTitles}>
               <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
-                Report Future Absence
+                {selectedTeacher ? 'Report Future Absence' : 'Select Teacher'}
               </Text>
             </View>
           </View>
+
+          {/* Sticky Search Bar when picking a teacher */}
+          {!selectedTeacher && (
+            <View style={[styles.searchContainer, { backgroundColor: colors.searchBg }]}>
+              <Ionicons name="search" size={16} color={colors.textSecondary} style={styles.searchIcon} />
+              <TextInput
+                style={[styles.searchInput, { color: colors.textPrimary }]}
+                placeholder="Search teachers..."
+                placeholderTextColor={colors.textMuted}
+                value={teacherSearch}
+                onChangeText={setTeacherSearch}
+                autoCorrect={false}
+                autoCapitalize="none"
+                returnKeyType="search"
+              />
+              {teacherSearch.length > 0 && (
+                <TouchableOpacity
+                  onPress={() => setTeacherSearch('')}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons name="close-circle" size={16} color={colors.textMuted} />
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
         </View>
 
-        <ScrollView
-          style={[styles.container, { backgroundColor: colors.background }]}
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {isBannedFromBoard && (
-            <View style={[styles.alertCard, { backgroundColor: colors.absentBg, borderColor: colors.absentBorder }]}>
-              <Ionicons name="ban" size={18} color={colors.absent} style={{ marginRight: 8 }} />
-              <Text style={[styles.alertText, { color: colors.absentText }]}>
-                Your account has been restricted from posting on the Absence Board.
-              </Text>
-            </View>
-          )}
+        {/* Body: Full-height teacher directory when !selectedTeacher, or Form when selectedTeacher */}
+        {!selectedTeacher ? (
+          <ScrollView
+            style={[styles.container, { backgroundColor: colors.background }]}
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
+          >
+            {isBannedFromBoard && (
+              <View style={[styles.alertCard, { backgroundColor: colors.absentBg, borderColor: colors.absentBorder }]}>
+                <Ionicons name="ban" size={18} color={colors.absent} style={{ marginRight: 8 }} />
+                <Text style={[styles.alertText, { color: colors.absentText }]}>
+                  Your account has been restricted from posting on the Absence Board.
+                </Text>
+              </View>
+            )}
 
-          {submitError && (
-            <View style={[styles.alertCard, { backgroundColor: colors.absentBg, borderColor: colors.absentBorder }]}>
-              <Ionicons name="alert-circle" size={18} color={colors.absent} style={{ marginRight: 8 }} />
-              <Text style={[styles.alertText, { color: colors.absentText }]}>{submitError}</Text>
-            </View>
-          )}
+            {teachersLoading && teachers.length === 0 ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="small" color={colors.primary} />
+                <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
+                  Loading faculty directory...
+                </Text>
+              </View>
+            ) : matchingTeachers.length === 0 ? (
+              <View style={styles.emptyState}>
+                <Ionicons name="search-outline" size={36} color={colors.textMuted} />
+                <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No teachers found</Text>
+                <Text style={[styles.emptySub, { color: colors.textSecondary }]}>
+                  {teacherSearch ? `No results matching "${teacherSearch}"` : 'No faculty records available'}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.section}>
+                <Text style={[styles.sectionHeading, { color: colors.textSecondary }]}>
+                  ALL FACULTY ({matchingTeachers.length})
+                </Text>
+                <View style={[styles.cardGroup, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                  {matchingTeachers.map((teacher, index) => {
+                    const isLast = index === matchingTeachers.length - 1;
+                    return (
+                      <TouchableOpacity
+                        key={teacher.id}
+                        style={[
+                          styles.teacherRow,
+                          !isLast && [styles.rowDivider, { borderBottomColor: colors.border }],
+                        ]}
+                        onPress={() => handleSelectTeacher(teacher)}
+                        activeOpacity={0.7}
+                      >
+                        <View style={styles.teacherInfo}>
+                          <Text style={[styles.teacherName, { color: colors.textPrimary }]}>
+                            {teacher.name}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+          </ScrollView>
+        ) : (
+          <ScrollView
+            style={[styles.container, { backgroundColor: colors.background }]}
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {isBannedFromBoard && (
+              <View style={[styles.alertCard, { backgroundColor: colors.absentBg, borderColor: colors.absentBorder }]}>
+                <Ionicons name="ban" size={18} color={colors.absent} style={{ marginRight: 8 }} />
+                <Text style={[styles.alertText, { color: colors.absentText }]}>
+                  Your account has been restricted from posting on the Absence Board.
+                </Text>
+              </View>
+            )}
 
-          {/* 1. Teacher Selection */}
-          <View style={styles.section}>
-            <Text style={[styles.sectionHeading, { color: colors.textSecondary }]}>TEACHER</Text>
+            {submitError && (
+              <View style={[styles.alertCard, { backgroundColor: colors.absentBg, borderColor: colors.absentBorder }]}>
+                <Ionicons name="alert-circle" size={18} color={colors.absent} style={{ marginRight: 8 }} />
+                <Text style={[styles.alertText, { color: colors.absentText }]}>{submitError}</Text>
+              </View>
+            )}
 
-            {selectedTeacher ? (
+            {/* 1. Selected Teacher */}
+            <View style={styles.section}>
+              <Text style={[styles.sectionHeading, { color: colors.textSecondary }]}>TEACHER</Text>
               <View style={[styles.cardGroup, { backgroundColor: colors.card, borderColor: colors.border }]}>
                 <View style={styles.selectedRow}>
                   <View style={styles.selectedTeacherInfo}>
@@ -251,150 +350,103 @@ export default function ReportAbsenceScreen() {
                   </TouchableOpacity>
                 </View>
               </View>
-            ) : (
-              <View>
-                <View style={[styles.searchContainer, { backgroundColor: colors.searchBg }]}>
-                  <Ionicons name="search" size={16} color={colors.textSecondary} style={styles.searchIcon} />
-                  <TextInput
-                    style={[styles.searchInput, { color: colors.textPrimary }]}
-                    placeholder="Search teachers..."
-                    placeholderTextColor={colors.textMuted}
-                    value={teacherSearch}
-                    onChangeText={setTeacherSearch}
-                    autoCorrect={false}
-                    autoCapitalize="none"
-                    returnKeyType="search"
-                  />
-                  {teacherSearch.length > 0 && (
-                    <TouchableOpacity
-                      onPress={() => setTeacherSearch('')}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    >
-                      <Ionicons name="close-circle" size={16} color={colors.textMuted} />
-                    </TouchableOpacity>
-                  )}
-                </View>
+            </View>
 
-                <View style={[styles.cardGroup, { backgroundColor: colors.card, borderColor: colors.border, marginTop: 10 }]}>
-                  {teachersLoading && teachers.length === 0 ? (
-                    <View style={styles.emptyTeacherRow}>
-                      <ActivityIndicator size="small" color={colors.primary} />
-                    </View>
-                  ) : matchingTeachers.length === 0 ? (
-                    <View style={styles.emptyTeacherRow}>
-                      <Text style={[styles.emptyTeacherText, { color: colors.textSecondary }]}>
-                        No teachers matching "{teacherSearch}"
-                      </Text>
-                    </View>
-                  ) : (
-                    <ScrollView style={{ maxHeight: 220 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
-                      {matchingTeachers.map((teacher, index) => {
-                        const isLast = index === matchingTeachers.length - 1;
-                        return (
-                          <TouchableOpacity
-                            key={teacher.id}
-                            style={[
-                              styles.teacherRow,
-                              !isLast && [styles.rowDivider, { borderBottomColor: colors.border }],
-                            ]}
-                            onPress={() => handleSelectTeacher(teacher)}
-                            activeOpacity={0.7}
-                          >
-                            <Text style={[styles.teacherName, { color: colors.textPrimary }]}>
-                              {teacher.name}
-                            </Text>
-                            <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </ScrollView>
-                  )}
-                </View>
-              </View>
-            )}
-          </View>
-
-          {/* 2. Date Input (Shown after selecting a teacher, or inline; no suggestions) */}
-          {selectedTeacher && (
-            <>
-              <View style={styles.section}>
-                <Text style={[styles.sectionHeading, { color: colors.textSecondary }]}>DATE OF ABSENCE</Text>
-                <View style={[styles.inputBox, { backgroundColor: colors.searchBg, borderColor: colors.border }]}>
-                  <Ionicons name="calendar-outline" size={18} color={colors.textSecondary} style={{ marginRight: 10 }} />
-                  <TextInput
-                    style={[styles.dateInput, { color: colors.textPrimary }]}
-                    placeholder="MM/DD/YYYY"
-                    placeholderTextColor={colors.textMuted}
-                    value={dateInput}
-                    onChangeText={text => {
-                      setDateInput(formatDateEntry(text));
-                      setSubmitError(null);
-                    }}
-                    keyboardType={Platform.OS === 'web' ? 'default' : 'number-pad'}
-                    maxLength={10}
-                  />
-                  {dateInput.length > 0 && (
-                    <TouchableOpacity onPress={() => setDateInput('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                      <Ionicons name="close-circle" size={16} color={colors.textMuted} />
-                    </TouchableOpacity>
-                  )}
-                </View>
-
-                {dateValidationMessage && (
-                  <Text style={[styles.validationHint, { color: colors.absent }]}>
-                    {dateValidationMessage}
-                  </Text>
-                )}
-
-                {isDuplicateTeacherDate && (
-                  <Text style={[styles.validationHint, { color: colors.absent }]}>
-                    {selectedTeacher.name} already has an absence listed on this date.
-                  </Text>
+            {/* 2. Date of Absence (No suggestions; clickable calendar icon opens picker) */}
+            <View style={styles.section}>
+              <Text style={[styles.sectionHeading, { color: colors.textSecondary }]}>DATE OF ABSENCE</Text>
+              <View style={[styles.inputBox, { backgroundColor: colors.searchBg, borderColor: colors.border }]}>
+                <TouchableOpacity
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setCalendarVisible(true);
+                  }}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  style={styles.calendarIconButton}
+                  accessibilityLabel="Open calendar date picker"
+                >
+                  <Ionicons name="calendar-outline" size={20} color={colors.primary} />
+                </TouchableOpacity>
+                <TextInput
+                  style={[styles.dateInput, { color: colors.textPrimary }]}
+                  placeholder="MM/DD/YYYY"
+                  placeholderTextColor={colors.textMuted}
+                  value={dateInput}
+                  onChangeText={text => {
+                    setDateInput(formatDateEntry(text));
+                    setSubmitError(null);
+                  }}
+                  keyboardType={Platform.OS === 'web' ? 'default' : 'number-pad'}
+                  maxLength={10}
+                />
+                {dateInput.length > 0 && (
+                  <TouchableOpacity onPress={() => setDateInput('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                    <Ionicons name="close-circle" size={16} color={colors.textMuted} />
+                  </TouchableOpacity>
                 )}
               </View>
 
-              {/* 3. Periods Impacted (Blank by default: All Day or Custom) */}
-              <PeriodSelectorCard
-                mode={periodMode}
-                selectedPeriods={selectedPeriods}
-                onSelectMode={mode => {
-                  setPeriodMode(mode);
-                  if (mode === 'all') setSelectedPeriods([]);
-                  setSubmitError(null);
-                }}
-                onTogglePeriod={handleTogglePeriod}
-              />
-            </>
-          )}
+              {dateValidationMessage && (
+                <Text style={[styles.validationHint, { color: colors.absent }]}>
+                  {dateValidationMessage}
+                </Text>
+              )}
 
-          {/* Submit Button (Grayed out until all fields completed) */}
-          <TouchableOpacity
-            style={[
-              styles.submitButton,
-              {
-                backgroundColor: canSubmit ? colors.primary : colors.surfaceSubtle,
-                borderColor: canSubmit ? colors.primary : colors.border,
-              },
-            ]}
-            onPress={handleSubmit}
-            disabled={!canSubmit}
-            activeOpacity={0.8}
-          >
-            {isSubmitting ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
-              <Text
-                style={[
-                  styles.submitButtonText,
-                  { color: canSubmit ? '#FFFFFF' : colors.textMuted },
-                ]}
-              >
-                Submit Absence
-              </Text>
-            )}
-          </TouchableOpacity>
-        </ScrollView>
+              {isDuplicateTeacherDate && (
+                <Text style={[styles.validationHint, { color: colors.absent }]}>
+                  {selectedTeacher.name} already has an absence listed on this date.
+                </Text>
+              )}
+            </View>
+
+            {/* 3. Periods Impacted (Blank by default: All Day or Custom) */}
+            <PeriodSelectorCard
+              mode={periodMode}
+              selectedPeriods={selectedPeriods}
+              onSelectMode={mode => {
+                setPeriodMode(mode);
+                if (mode === 'all') setSelectedPeriods([]);
+                setSubmitError(null);
+              }}
+              onTogglePeriod={handleTogglePeriod}
+            />
+
+            {/* Submit Button (Shown only after teacher is chosen; grayed out until valid) */}
+            <TouchableOpacity
+              style={[
+                styles.submitButton,
+                {
+                  backgroundColor: canSubmit ? colors.primary : colors.surfaceSubtle,
+                  borderColor: canSubmit ? colors.primary : colors.border,
+                },
+              ]}
+              onPress={handleSubmit}
+              disabled={!canSubmit}
+              activeOpacity={0.8}
+            >
+              {isSubmitting ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Text
+                  style={[
+                    styles.submitButtonText,
+                    { color: canSubmit ? '#FFFFFF' : colors.textMuted },
+                  ]}
+                >
+                  Submit Absence
+                </Text>
+              )}
+            </TouchableOpacity>
+          </ScrollView>
+        )}
       </KeyboardAvoidingView>
+
+      <CalendarPickerModal
+        visible={calendarVisible}
+        selectedIsoDate={parsedIsoDate}
+        onSelectDate={handleSelectCalendarDate}
+        onClose={() => setCalendarVisible(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -407,7 +459,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 20,
     paddingTop: Platform.OS === 'ios' ? 24 : 12,
-    paddingBottom: 14,
+    paddingBottom: 16,
   },
   headerRow: {
     flexDirection: 'row',
@@ -426,6 +478,21 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     letterSpacing: -0.3,
+  },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 40,
+  },
+  searchIcon: {
+    marginRight: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
+    paddingVertical: 0,
   },
   container: {
     flex: 1,
@@ -457,21 +524,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     marginLeft: 2,
   },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    height: 40,
-  },
-  searchIcon: {
-    marginRight: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 14,
-    paddingVertical: 0,
-  },
   cardGroup: {
     borderRadius: 12,
     borderWidth: 1,
@@ -480,30 +532,48 @@ const styles = StyleSheet.create({
   teacherRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 13,
+    paddingVertical: 14,
     paddingHorizontal: 16,
   },
   rowDivider: {
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  teacherInfo: {
+    flex: 1,
+  },
   teacherName: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '600',
   },
-  emptyTeacherRow: {
-    paddingVertical: 20,
+  loadingContainer: {
+    paddingVertical: 60,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emptyTeacherText: {
+  loadingText: {
     fontSize: 13,
+    marginTop: 10,
+  },
+  emptyState: {
+    paddingVertical: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginTop: 12,
+  },
+  emptySub: {
+    fontSize: 13,
+    marginTop: 4,
+    textAlign: 'center',
   },
   selectedRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 13,
+    paddingVertical: 14,
     paddingHorizontal: 16,
   },
   selectedTeacherInfo: {
@@ -527,6 +597,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 14,
     height: 44,
+  },
+  calendarIconButton: {
+    marginRight: 10,
+    padding: 2,
   },
   dateInput: {
     flex: 1,
