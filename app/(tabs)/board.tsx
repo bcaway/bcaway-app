@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   StyleSheet,
   View,
@@ -33,9 +33,30 @@ export default function BoardScreen() {
     boardPosts,
     boardLoading,
     boardError,
+    starredTeachers,
+    starredTeacherIds,
     isBannedFromBoard,
     refreshBoardPosts,
   } = useData();
+
+  const starredTeacherIdSet = useMemo(() => new Set(starredTeacherIds), [starredTeacherIds]);
+  const starredTeacherNameSet = useMemo(() => {
+    return new Set(
+      starredTeachers.flatMap(t => [
+        t.name.trim().toLowerCase(),
+        ...(Array.isArray(t.aliases) ? t.aliases.map(a => a.trim().toLowerCase()) : []),
+      ])
+    );
+  }, [starredTeachers]);
+
+  const isPostStarred = useCallback(
+    (post: AbsenceBoardPost): boolean =>
+      Boolean(
+        (post.teacherId && starredTeacherIdSet.has(post.teacherId)) ||
+          starredTeacherNameSet.has(post.teacherName.trim().toLowerCase())
+      ),
+    [starredTeacherIdSet, starredTeacherNameSet]
+  );
 
   const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
@@ -140,13 +161,19 @@ export default function BoardScreen() {
         } catch {
           label = dateKey;
         }
+        const datePosts = (map.get(dateKey) || []).slice().sort((a, b) => {
+          const aStarred = isPostStarred(a);
+          const bStarred = isPostStarred(b);
+          if (aStarred !== bStarred) return aStarred ? -1 : 1;
+          return a.teacherName.localeCompare(b.teacherName);
+        });
         return {
           dateKey,
           label,
-          posts: map.get(dateKey) || [],
+          posts: datePosts,
         };
       });
-  }, [filteredPosts]);
+  }, [filteredPosts, isPostStarred]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
@@ -272,19 +299,30 @@ export default function BoardScreen() {
                     {group.posts.map((post, index) => {
                       const formattedPeriods = formatPeriodsImpacted(post.periodsImpacted);
                       const isAllDay = formattedPeriods.toLowerCase() === 'all day';
+                      const starred = isPostStarred(post);
                       const showDivider = index < group.posts.length - 1;
 
                       return (
                         <View key={post.id} style={[styles.itemContainer, { backgroundColor: colors.card }]}>
                           <View style={styles.row}>
                             <View style={styles.left}>
-                              <Text
-                                style={[styles.name, { color: colors.textPrimary }]}
-                                numberOfLines={1}
-                                ellipsizeMode="tail"
-                              >
-                                {post.teacherName}
-                              </Text>
+                              <View style={styles.nameRow}>
+                                {starred && (
+                                  <Ionicons
+                                    name="star"
+                                    size={14}
+                                    color={colors.star}
+                                    style={styles.starIcon}
+                                  />
+                                )}
+                                <Text
+                                  style={[styles.name, { color: colors.textPrimary }]}
+                                  numberOfLines={1}
+                                  ellipsizeMode="tail"
+                                >
+                                  {post.teacherName}
+                                </Text>
+                              </View>
                             </View>
 
                             <View style={styles.right}>
@@ -506,6 +544,14 @@ const styles = StyleSheet.create({
   left: {
     flex: 1,
     paddingRight: 12,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  starIcon: {
+    marginRight: -1,
   },
   name: {
     fontSize: 15,
