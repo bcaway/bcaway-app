@@ -11,11 +11,13 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { format, parseISO, isTomorrow } from 'date-fns';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useData } from '../../src/context/DataContext';
 import { useTheme } from '../../src/context/ThemeContext';
 import { getGreeting, getCurrentTimeStr, timeToSeconds, getPassingTimeStatus } from '../../src/utils/time';
 import { formatPeriodsImpacted, getAbsentTeachersForPeriod } from '../../src/services/absenceService';
+import { getTodayDateStringNY } from '../../src/services/absenceBoardService';
 import { TodaySchedule } from '../../src/components/schedule/TodaySchedule';
 import { PeriodWithStatus } from '../../src/types';
 import { BCAwayLogo } from '../../src/components/common/BCAwayLogo';
@@ -36,7 +38,11 @@ export default function TodayScreen() {
     absencesLoading,
     absencesError,
     starredTeacherIds,
+    starredTeachers,
     starredAbsences,
+    boardPosts,
+    syncMetadata,
+    isDocUpdatedForToday,
     refreshAll,
   } = useData();
 
@@ -83,6 +89,20 @@ export default function TodayScreen() {
   const isLoading = scheduleLoading || absencesLoading;
   const firstAbsent = starredAbsences.length > 0 ? starredAbsences[0] : null;
   const otherAbsentTeachers = starredAbsences.slice(1);
+
+  const upcomingStarredBoardPosts = useMemo(() => {
+    if (boardPosts.length === 0 || starredTeachers.length === 0) return [];
+    const starredNames = new Set(
+      starredTeachers.flatMap(t => [
+        t.name.trim().toLowerCase(),
+        ...(Array.isArray(t.aliases) ? t.aliases.map(a => a.trim().toLowerCase()) : []),
+      ])
+    );
+    const today = getTodayDateStringNY();
+    return boardPosts.filter(
+      p => p.targetDate > today && starredNames.has(p.teacherName.trim().toLowerCase())
+    );
+  }, [boardPosts, starredTeachers]);
 
   if (isLoading && !refreshing) {
     return <LoadingScreen />;
@@ -199,6 +219,21 @@ export default function TodayScreen() {
                 <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>No School Today</Text>
                 <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>Enjoy your day off!</Text>
               </View>
+            ) : syncMetadata && !syncMetadata.isUpdatedForToday ? (
+              <TouchableOpacity
+                style={styles.heroEmpty}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  router.push('/(tabs)/absences');
+                }}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.heroEmoji}>📋</Text>
+                <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>Absences Not Updated Yet</Text>
+                <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
+                  Teacher absences for today haven't been updated
+                </Text>
+              </TouchableOpacity>
             ) : absentTeachers.length === 0 ? (
               <View style={styles.heroEmpty}>
                 <Text style={styles.heroEmoji}>🎉</Text>
@@ -222,6 +257,55 @@ export default function TodayScreen() {
               </TouchableOpacity>
             )}
           </View>
+
+          {/* Upcoming Starred Absence Preview (from Absence Board) */}
+          {upcomingStarredBoardPosts.length > 0 && (
+            <TouchableOpacity
+              style={[
+                styles.boardTeaserCard,
+                {
+                  backgroundColor: colors.primarySubtle,
+                  borderColor: colors.border,
+                },
+              ]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                router.push('/(tabs)/board' as any);
+              }}
+              activeOpacity={0.75}
+            >
+              <View style={[styles.boardTeaserIconCircle, { backgroundColor: colors.card }]}>
+                <Ionicons name="calendar" size={18} color={colors.primary} />
+              </View>
+              <View style={styles.boardTeaserTextGroup}>
+                <View style={styles.boardTeaserHeaderRow}>
+                  <Text style={[styles.boardTeaserBadge, { color: colors.primary }]}>
+                    UPCOMING ON BOARD
+                  </Text>
+                  <Text style={[styles.boardTeaserDate, { color: colors.textSecondary }]}>
+                    {(() => {
+                      try {
+                        const parsed = parseISO(upcomingStarredBoardPosts[0].targetDate);
+                        return isTomorrow(parsed) ? 'Tomorrow' : format(parsed, 'EEE, M/d');
+                      } catch {
+                        return upcomingStarredBoardPosts[0].targetDate;
+                      }
+                    })()}
+                  </Text>
+                </View>
+                <Text style={[styles.boardTeaserTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+                  {upcomingStarredBoardPosts[0].teacherName}
+                </Text>
+                <Text style={[styles.boardTeaserSubtitle, { color: colors.textSecondary }]} numberOfLines={1}>
+                  {formatPeriodsImpacted(upcomingStarredBoardPosts[0].periodsImpacted)}
+                  {upcomingStarredBoardPosts.length > 1
+                    ? ` • +${upcomingStarredBoardPosts.length - 1} more`
+                    : ''}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+            </TouchableOpacity>
+          )}
 
           {/* Section: Today's Schedule */}
           <View style={[styles.sectionHeaderRow, { marginTop: 28 }]}>
@@ -388,5 +472,51 @@ const styles = StyleSheet.create({
   heroEmoji: {
     fontSize: 28,
     marginBottom: 8,
+  },
+  boardTeaserCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    marginTop: 14,
+  },
+  boardTeaserIconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  boardTeaserTextGroup: {
+    flex: 1,
+    marginRight: 8,
+  },
+  boardTeaserHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  boardTeaserBadge: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  boardTeaserDate: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  boardTeaserTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+    marginBottom: 2,
+  },
+  boardTeaserSubtitle: {
+    fontSize: 12,
+    lineHeight: 16,
   },
 });

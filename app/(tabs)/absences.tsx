@@ -7,7 +7,6 @@ import {
   TextInput,
   RefreshControl,
   TouchableOpacity,
-  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -25,6 +24,7 @@ export default function AbsencesScreen() {
   const {
     absentTeachers,
     starredAbsences,
+    syncMetadata,
     absencesLoading: isLoading,
     absencesError: error,
     refreshAll: refresh,
@@ -83,7 +83,9 @@ export default function AbsencesScreen() {
           </Text>
           <Text style={[styles.title, { color: colors.textPrimary }]}>Absences</Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            {absentTeachers.length > 0
+            {syncMetadata && !syncMetadata.isUpdatedForToday
+              ? "Teacher absences for today haven't been updated"
+              : absentTeachers.length > 0
               ? `${absentTeachers.length} ${absentTeachers.length === 1 ? 'teacher' : 'teachers'} absent today`
               : 'All faculty present today'}
           </Text>
@@ -205,15 +207,25 @@ export default function AbsencesScreen() {
           ) : (
             <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <EmptyState
-                icon={searchQuery ? '🔍' : '🎉'}
+                icon={
+                  searchQuery
+                    ? '🔍'
+                    : syncMetadata && !syncMetadata.isUpdatedForToday
+                    ? '📋'
+                    : '🎉'
+                }
                 title={
                   searchQuery
                     ? 'No matching faculty'
+                    : syncMetadata && !syncMetadata.isUpdatedForToday
+                    ? 'Absences not updated yet'
                     : 'All teachers present!'
                 }
                 subtitle={
                   searchQuery
                     ? `No teacher absences match "${searchQuery}".`
+                    : syncMetadata && !syncMetadata.isUpdatedForToday
+                    ? "Teacher absences for today haven't been updated yet."
                     : 'No faculty absences reported today.'
                 }
               />

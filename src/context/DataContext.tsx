@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo, ReactNode } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
-import { SchedulePeriod, DaySchedule, TeacherAbsence, Teacher } from '../types';
+import { SchedulePeriod, DaySchedule, TeacherAbsence, Teacher, SyncMetadata, AbsenceBoardPost } from '../types';
 import { getScheduleForDate, getCurrentPeriodInfo } from '../services/scheduleService';
-import { getTeacherAbsences, clearAbsenceCache } from '../services/absenceService';
+import { getTeacherAbsences, clearAbsenceCache, getSyncMetadata } from '../services/absenceService';
+import { getAbsenceBoardPosts, checkUserBanned } from '../services/absenceBoardService';
 import {
   getAllTeachers,
   getUserStarredTeacherIds,
@@ -30,6 +31,10 @@ export interface DataContextValue {
   absencesLoading: boolean;
   absencesError: Error | null;
 
+  // Doc sync metadata state
+  syncMetadata: SyncMetadata | null;
+  isDocUpdatedForToday: boolean;
+
   // Teachers & Stars state
   teachers: Teacher[];
   starredTeacherIds: string[];
@@ -39,6 +44,13 @@ export interface DataContextValue {
   isTeacherStarred: (teacherId: string) => boolean;
   toggleStarTeacher: (teacherId: string) => Promise<boolean>;
   refreshTeachersAndStars: () => Promise<void>;
+
+  // Absence Board state
+  boardPosts: AbsenceBoardPost[];
+  boardLoading: boolean;
+  boardError: Error | null;
+  isBannedFromBoard: boolean;
+  refreshBoardPosts: () => Promise<void>;
 
   // Readiness for initial app display
   isReady: boolean;
@@ -68,6 +80,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [starredTeacherIds, setStarredTeacherIds] = useState<string[]>([]);
   const [teachersLoading, setTeachersLoading] = useState(true);
+
+  const [syncMetadata, setSyncMetadata] = useState<SyncMetadata | null>(null);
+  const isDocUpdatedForToday = syncMetadata ? syncMetadata.isUpdatedForToday : true;
+
+  const [boardPosts, setBoardPosts] = useState<AbsenceBoardPost[]>([]);
+  const [boardLoading, setBoardLoading] = useState(true);
+  const [boardError, setBoardError] = useState<Error | null>(null);
+  const [isBannedFromBoard, setIsBannedFromBoard] = useState(false);
 
   const [isReady, setIsReady] = useState(false);
   const inFlightRefresh = useRef<Promise<void> | null>(null);
@@ -149,6 +169,25 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, [userId]);
 
+  // Refresh board posts specifically
+  const refreshBoardPosts = useCallback(async (): Promise<void> => {
+    try {
+      setBoardLoading(true);
+      const [posts, banned] = await Promise.all([
+        getAbsenceBoardPosts(),
+        checkUserBanned(userId),
+      ]);
+      setBoardPosts(posts);
+      setIsBannedFromBoard(banned);
+      setBoardError(null);
+    } catch (err) {
+      console.warn('[DataContext] Error refreshing board posts:', err);
+      setBoardError(err instanceof Error ? err : new Error(String(err)));
+    } finally {
+      setBoardLoading(false);
+    }
+  }, [userId]);
+
   // Global refetch that fetches schedule + absences + teachers + stars
   const refreshAll = useCallback(async (): Promise<void> => {
     if (inFlightRefresh.current) {
@@ -158,11 +197,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const task = (async () => {
       try {
         const today = new Date();
-        const [schedResult, absResult, teachersResult, starsResult] = await Promise.allSettled([
+        const [schedResult, absResult, teachersResult, starsResult, metaResult, boardResult, bannedResult] = await Promise.allSettled([
           getScheduleForDate(today, true),
           getTeacherAbsences(true),
           getAllTeachers(true),
           userId ? getUserStarredTeacherIds(userId, true) : Promise.resolve([]),
+          getSyncMetadata(),
+          getAbsenceBoardPosts(),
+          checkUserBanned(userId),
         ]);
 
         if (schedResult.status === 'fulfilled') {
@@ -199,6 +241,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
           setAbsencesError(
             absResult.reason instanceof Error ? absResult.reason : new Error(String(absResult.reason))
           );
+        }
+
+        if (metaResult.status === 'fulfilled' && metaResult.value) {
+          setSyncMetadata(metaResult.value);
+        }
+
+        if (boardResult.status === 'fulfilled') {
+          setBoardPosts(boardResult.value);
+          setBoardError(null);
+        } else {
+          console.warn('[DataContext] Error refreshing board posts:', boardResult.reason);
+        }
+
+        if (bannedResult.status === 'fulfilled') {
+          setIsBannedFromBoard(bannedResult.value);
         }
 
         lastFetchedDate.current = new Date().toDateString();
@@ -257,6 +314,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
               setAbsentTeachers(loadedAbsences);
               setAbsencesError(null);
             }),
+            getSyncMetadata().then(meta => {
+              if (meta) setSyncMetadata(meta);
+            }),
+            getAbsenceBoardPosts().then(loadedPosts => {
+              setBoardPosts(loadedPosts);
+              setBoardLoading(false);
+            }),
+            checkUserBanned(userId).then(banned => {
+              setIsBannedFromBoard(banned);
+            }),
           ]),
           new Promise(resolve => setTimeout(resolve, 3500)),
         ]);
@@ -285,6 +352,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       clearAbsenceCache();
       setAbsentTeachers([]);
       setStarredTeacherIds([]);
+      setBoardPosts([]);
+      setIsBannedFromBoard(false);
       setAbsencesError(null);
     }
   }, [session, refreshAll]);
@@ -311,12 +380,38 @@ export function DataProvider({ children }: { children: ReactNode }) {
             .catch(() => {});
         }
       )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'sync_metadata' },
+        () => {
+          console.log('[Realtime] sync_metadata changed');
+          getSyncMetadata().then(meta => {
+            if (meta) setSyncMetadata(meta);
+          }).catch(() => {});
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'absence_board_posts' },
+        () => {
+          console.log('[Realtime] absence_board_posts changed');
+          getAbsenceBoardPosts().then(setBoardPosts).catch(() => {});
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'banned_users' },
+        () => {
+          console.log('[Realtime] banned_users changed');
+          checkUserBanned(userId).then(setIsBannedFromBoard).catch(() => {});
+        }
+      )
       .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [refreshAll]);
+  }, [refreshAll, userId]);
 
   // Update current period every 30 seconds centrally
   useEffect(() => {
@@ -363,6 +458,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
         absentTeachers,
         absencesLoading,
         absencesError,
+        syncMetadata,
+        isDocUpdatedForToday,
         teachers,
         starredTeacherIds,
         starredTeachers,
@@ -371,6 +468,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
         isTeacherStarred,
         toggleStarTeacher,
         refreshTeachersAndStars,
+        boardPosts,
+        boardLoading,
+        boardError,
+        isBannedFromBoard,
+        refreshBoardPosts,
         isReady,
         refreshAll,
       }}

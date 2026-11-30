@@ -26,6 +26,7 @@ export interface PeriodWithStatus {
   isPast: boolean;
   absentCount?: number;
 }
+
 export interface Teacher {
   id: string;
   name: string;
@@ -33,3 +34,27 @@ export interface Teacher {
   createdAt?: string;
   updatedAt?: string;
 }
+
+export interface SyncMetadata {
+  id: number;
+  docDate: string;
+  todayDate: string;
+  isUpdatedForToday: boolean;
+  lastSyncedAt: string;
+  absenceCount: number;
+  rawHeaderText: string | null;
+  syncStatus: string;
+}
+
+export interface AbsenceBoardPost {
+  id: string;
+  teacherId: string | null;
+  teacherName: string;
+  targetDate: string; // YYYY-MM-DD
+  periodsImpacted: string;
+  status: 'active' | 'official_confirmed' | 'expired' | 'hidden';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type BoardReportType = 'delete' | 'change_periods';

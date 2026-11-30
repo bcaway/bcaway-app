@@ -59,6 +59,28 @@ function RootLayoutContent() {
           }}
         />
         <Stack.Screen
+          name="report-absence"
+          options={{
+            presentation: Platform.OS === 'ios' ? 'formSheet' : 'card',
+            sheetAllowedDetents: [0.85, 1.0],
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 28,
+            sheetExpandsWhenScrolledToEdge: true,
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="report-board-post"
+          options={{
+            presentation: Platform.OS === 'ios' ? 'formSheet' : 'card',
+            sheetAllowedDetents: [0.65, 1.0],
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 28,
+            sheetExpandsWhenScrolledToEdge: true,
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
           name="period/[id]"
           options={{
             presentation: Platform.OS === 'ios' ? 'formSheet' : 'card',
