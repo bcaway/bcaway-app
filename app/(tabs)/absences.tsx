@@ -18,7 +18,6 @@ import { EmptyState } from '../../src/components/ui/EmptyState';
 import { BCAwayLoading } from '../../src/components/common/BCAwayLoading';
 import { Ionicons } from '@expo/vector-icons';
 import { SnowfallOverlay } from '../../src/components/holiday/SnowfallOverlay';
-import { ChristmasLightsBar } from '../../src/components/holiday/ChristmasLightsBar';
 import { HollySprig, SnowCapTrim } from '../../src/components/holiday/HolidayDecor';
 
 export default function AbsencesScreen() {
@@ -80,7 +79,6 @@ export default function AbsencesScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <SnowfallOverlay density="light" />
-      <ChristmasLightsBar compact />
       <View style={styles.header}>
         <View style={styles.wrapper}>
           <Text style={[styles.dateCaption, { color: colors.festiveGreen }]}>

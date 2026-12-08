@@ -30,7 +30,6 @@ import {
 } from '../src/components/board/PeriodSelectorCard';
 import { CalendarPickerModal } from '../src/components/board/CalendarPickerModal';
 import { SnowfallOverlay } from '../src/components/holiday/SnowfallOverlay';
-import { ChristmasLightsBar } from '../src/components/holiday/ChristmasLightsBar';
 import { HollySprig, SnowCapTrim } from '../src/components/holiday/HolidayDecor';
 
 /**
@@ -195,7 +194,6 @@ export default function ReportAbsenceScreen() {
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <SnowfallOverlay density="light" />
-      <ChristmasLightsBar compact />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}

@@ -23,7 +23,6 @@ import { PeriodWithStatus } from '../../src/types';
 import { BCAwayLogo } from '../../src/components/common/BCAwayLogo';
 import { LoadingScreen } from '../../src/components/common/LoadingScreen';
 import { SnowfallOverlay } from '../../src/components/holiday/SnowfallOverlay';
-import { ChristmasLightsBar } from '../../src/components/holiday/ChristmasLightsBar';
 import {
   CandyCaneStripe,
   HollySprig,
@@ -118,15 +117,12 @@ export default function TodayScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <SnowfallOverlay density="medium" />
-      <View style={{ paddingTop: insets.top }}>
-        <ChristmasLightsBar />
-      </View>
       <ScrollView
         style={[styles.container, { backgroundColor: 'transparent' }]}
         contentContainerStyle={[
           styles.content,
           {
-            paddingTop: 10,
+            paddingTop: Math.max(insets.top, 16) + 16,
             paddingLeft: Math.max(insets.left, 20),
             paddingRight: Math.max(insets.right, 20),
           },

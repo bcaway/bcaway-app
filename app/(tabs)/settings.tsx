@@ -17,7 +17,6 @@ import Constants from 'expo-constants';
 import { useAuth } from '../../src/context/AuthContext';
 import { useTheme, ThemeMode } from '../../src/context/ThemeContext';
 import { SnowfallOverlay } from '../../src/components/holiday/SnowfallOverlay';
-import { ChristmasLightsBar } from '../../src/components/holiday/ChristmasLightsBar';
 import { CandyCaneStripe, HollySprig, SnowCapTrim } from '../../src/components/holiday/HolidayDecor';
 
 export default function SettingsScreen() {
@@ -62,7 +61,6 @@ export default function SettingsScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <SnowfallOverlay density="light" />
-      <ChristmasLightsBar compact />
       <ScrollView
         style={[styles.container, { backgroundColor: 'transparent' }]}
         contentContainerStyle={[

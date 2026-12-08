@@ -21,7 +21,6 @@ import { AbsenceListItem } from '../../src/components/common/AbsenceListItem';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { BCAwayLoading } from '../../src/components/common/BCAwayLoading';
 import { SnowfallOverlay } from '../../src/components/holiday/SnowfallOverlay';
-import { ChristmasLightsBar } from '../../src/components/holiday/ChristmasLightsBar';
 import { HollySprig, SnowCapTrim } from '../../src/components/holiday/HolidayDecor';
 
 export default function PeriodDetailScreen() {
@@ -95,7 +94,6 @@ export default function PeriodDetailScreen() {
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <SnowfallOverlay density="light" />
-      <ChristmasLightsBar compact />
       {/* Navigation Bar for non-iOS (on iOS sheet popouts, swipe down dismisses) */}
       {Platform.OS !== 'ios' && (
         <View style={[styles.navBar, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>

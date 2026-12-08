@@ -25,7 +25,6 @@ import { BCAwayLoading } from '../../src/components/common/BCAwayLoading';
 import { formatPeriodsImpacted } from '../../src/services/absenceService';
 import { AbsenceBoardPost } from '../../src/types';
 import { SnowfallOverlay } from '../../src/components/holiday/SnowfallOverlay';
-import { ChristmasLightsBar } from '../../src/components/holiday/ChristmasLightsBar';
 import { CandyCaneStripe, HollySprig, SnowCapTrim } from '../../src/components/holiday/HolidayDecor';
 
 export default function BoardScreen() {
@@ -181,7 +180,6 @@ export default function BoardScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <SnowfallOverlay density="light" />
-      <ChristmasLightsBar compact />
       <View style={styles.header}>
         <View style={styles.wrapper}>
           <Text style={[styles.dateCaption, { color: colors.festiveGreen }]}>

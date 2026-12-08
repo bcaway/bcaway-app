@@ -19,7 +19,6 @@ import { useAuth, isBergenEmail, isBcawayEmail } from '../src/context/AuthContex
 import { useTheme } from '../src/context/ThemeContext';
 import { BCAwayLogo } from '../src/components/common/BCAwayLogo';
 import { SnowfallOverlay } from '../src/components/holiday/SnowfallOverlay';
-import { ChristmasLightsBar } from '../src/components/holiday/ChristmasLightsBar';
 import {
   CandyCaneStripe,
   SnowCapTrim,
@@ -174,14 +173,11 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <SnowfallOverlay density="heavy" />
-      <View style={{ paddingTop: insets.top }}>
-        <ChristmasLightsBar />
-      </View>
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: 16,
+            paddingTop: Math.max(insets.top, 24) + 24,
             paddingBottom: Math.max(insets.bottom, 24) + 24,
             paddingLeft: Math.max(insets.left, 20),
             paddingRight: Math.max(insets.right, 20),

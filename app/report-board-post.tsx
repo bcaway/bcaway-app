@@ -25,7 +25,6 @@ import {
   PeriodSelectionMode,
 } from '../src/components/board/PeriodSelectorCard';
 import { SnowfallOverlay } from '../src/components/holiday/SnowfallOverlay';
-import { ChristmasLightsBar } from '../src/components/holiday/ChristmasLightsBar';
 import { HollySprig, SnowCapTrim } from '../src/components/holiday/HolidayDecor';
 
 export default function ReportBoardPostScreen() {
@@ -114,7 +113,6 @@ export default function ReportBoardPostScreen() {
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <SnowfallOverlay density="light" />
-      <ChristmasLightsBar compact />
       <View style={[styles.header, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
         <View style={styles.headerRow}>
           {Platform.OS !== 'ios' && (

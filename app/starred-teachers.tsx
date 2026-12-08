@@ -19,7 +19,6 @@ import { useData } from '../src/context/DataContext';
 import { useTheme } from '../src/context/ThemeContext';
 import { Teacher } from '../src/types';
 import { SnowfallOverlay } from '../src/components/holiday/SnowfallOverlay';
-import { ChristmasLightsBar } from '../src/components/holiday/ChristmasLightsBar';
 import { HollySprig, SnowCapTrim } from '../src/components/holiday/HolidayDecor';
 
 const REQUEST_TEACHER_URL = 'https://www.bcaway.app/requestteacher';
@@ -127,7 +126,6 @@ export default function StarredTeachersScreen() {
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <SnowfallOverlay density="light" />
-      <ChristmasLightsBar compact />
       {/* Top Header */}
       <View style={[styles.header, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
         <View style={styles.headerRow}>
