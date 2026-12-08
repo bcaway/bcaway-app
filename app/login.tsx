@@ -18,6 +18,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth, isBergenEmail, isBcawayEmail } from '../src/context/AuthContext';
 import { useTheme } from '../src/context/ThemeContext';
 import { BCAwayLogo } from '../src/components/common/BCAwayLogo';
+import { SnowfallOverlay } from '../src/components/holiday/SnowfallOverlay';
+import { ChristmasLightsBar } from '../src/components/holiday/ChristmasLightsBar';
+import {
+  CandyCaneStripe,
+  SnowCapTrim,
+} from '../src/components/holiday/HolidayDecor';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -167,11 +173,15 @@ export default function LoginScreen() {
       style={[styles.screen, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+      <SnowfallOverlay density="heavy" />
+      <View style={{ paddingTop: insets.top }}>
+        <ChristmasLightsBar />
+      </View>
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: Math.max(insets.top, 24) + 24,
+            paddingTop: 16,
             paddingBottom: Math.max(insets.bottom, 24) + 24,
             paddingLeft: Math.max(insets.left, 20),
             paddingRight: Math.max(insets.right, 20),
@@ -183,9 +193,9 @@ export default function LoginScreen() {
         <View style={styles.container}>
           {/* Header */}
           <View style={styles.header}>
-            <BCAwayLogo width={54} color={colors.primary} />
+            <BCAwayLogo width={96} />
             <Text style={[styles.title, { color: colors.textPrimary }]}>
-              {step === 'email' ? 'Sign in to BCAway' : 'Check your email'}
+              {step === 'email' ? 'Sign in to BCAway 🎄' : 'Check your email ❄️'}
             </Text>
             {step === 'sent' && (
               <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
@@ -203,6 +213,10 @@ export default function LoginScreen() {
           )}
 
           {/* Form Content */}
+          <View style={[styles.holidayCard, { backgroundColor: colors.card, borderColor: colors.borderStrong }]}>
+            <CandyCaneStripe height={4} />
+            <SnowCapTrim />
+            <View style={styles.holidayCardBody}>
           {step === 'email' ? (
             <View style={styles.form}>
               <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
@@ -347,6 +361,8 @@ export default function LoginScreen() {
               </TouchableOpacity>
             </View>
           )}
+            </View>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -404,6 +420,15 @@ const styles = StyleSheet.create({
   },
   form: {
     width: '100%',
+  },
+  holidayCard: {
+    width: '100%',
+    borderRadius: 16,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  holidayCardBody: {
+    padding: 18,
   },
   inputLabel: {
     fontSize: 11,

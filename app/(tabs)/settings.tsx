@@ -16,6 +16,9 @@ import * as Haptics from 'expo-haptics';
 import Constants from 'expo-constants';
 import { useAuth } from '../../src/context/AuthContext';
 import { useTheme, ThemeMode } from '../../src/context/ThemeContext';
+import { SnowfallOverlay } from '../../src/components/holiday/SnowfallOverlay';
+import { ChristmasLightsBar } from '../../src/components/holiday/ChristmasLightsBar';
+import { CandyCaneStripe, HollySprig, SnowCapTrim } from '../../src/components/holiday/HolidayDecor';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -58,8 +61,10 @@ export default function SettingsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+      <SnowfallOverlay density="light" />
+      <ChristmasLightsBar compact />
       <ScrollView
-        style={[styles.container, { backgroundColor: colors.background }]}
+        style={[styles.container, { backgroundColor: 'transparent' }]}
         contentContainerStyle={[
           styles.content,
           {
@@ -72,7 +77,10 @@ export default function SettingsScreen() {
         <View style={styles.wrapper}>
           {/* Header Title with Logged In As line */}
           <View style={styles.header}>
-            <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Settings</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Settings</Text>
+              <HollySprig size={22} />
+            </View>
             <Text style={[styles.loggedInText, { color: colors.textSecondary }]}>
               Logged In As:{' '}
               <Text style={[styles.loggedInEmail, { color: colors.textPrimary }]}>{userEmail}</Text>
@@ -81,7 +89,9 @@ export default function SettingsScreen() {
 
           {/* Unnamed Section: Starred Faculty (placed directly above Theme) */}
           <View style={styles.section}>
-            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.borderStrong }]}>
+              <CandyCaneStripe height={4} />
+              <SnowCapTrim />
               <TouchableOpacity
                 style={styles.row}
                 onPress={() => {
@@ -101,8 +111,9 @@ export default function SettingsScreen() {
 
           {/* Section: Theme (Expo Settings inspired with row items, icons & right checkmark) */}
           <View style={styles.section}>
-            <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Theme</Text>
+            <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>❄️ Theme</Text>
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <SnowCapTrim />
               {/* Automatic */}
               <TouchableOpacity
                 style={styles.row}
@@ -161,8 +172,9 @@ export default function SettingsScreen() {
 
           {/* Section: Combined About & Legal */}
           <View style={styles.section}>
-            <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>About & Legal</Text>
+            <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>🎄 About & Legal</Text>
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <SnowCapTrim />
               <TouchableOpacity
                 style={styles.row}
                 onPress={() => openLink('https://www.bcaway.app')}
@@ -233,7 +245,7 @@ export default function SettingsScreen() {
           {/* App Info Footer */}
           <View style={styles.footerContainer}>
             <Text style={[styles.footerVersion, { color: colors.textMuted }]}>
-              BCAway {Constants.expoConfig?.version ?? '2.0.0'}
+              ❄️ BCAway {Constants.expoConfig?.version ?? '2.0.0'} • Happy Holidays! 🎄
             </Text>
             <Text style={[styles.footerDeveloper, { color: colors.textTertiary || colors.textMuted }]}>
               Developed by Kabir Sekhon

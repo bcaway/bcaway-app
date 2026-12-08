@@ -29,6 +29,9 @@ import {
   PeriodSelectionMode,
 } from '../src/components/board/PeriodSelectorCard';
 import { CalendarPickerModal } from '../src/components/board/CalendarPickerModal';
+import { SnowfallOverlay } from '../src/components/holiday/SnowfallOverlay';
+import { ChristmasLightsBar } from '../src/components/holiday/ChristmasLightsBar';
+import { HollySprig, SnowCapTrim } from '../src/components/holiday/HolidayDecor';
 
 /**
  * Formats raw numeric/slash date entry into MM/DD/YYYY as the user types.
@@ -191,6 +194,8 @@ export default function ReportAbsenceScreen() {
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <SnowfallOverlay density="light" />
+      <ChristmasLightsBar compact />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -208,10 +213,11 @@ export default function ReportAbsenceScreen() {
                 <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
               </TouchableOpacity>
             )}
-            <View style={styles.headerTitles}>
+            <View style={[styles.headerTitles, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
               <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
                 {selectedTeacher ? 'Report Future Absence' : 'Select Teacher'}
               </Text>
+              <HollySprig size={20} />
             </View>
           </View>
 
@@ -280,6 +286,7 @@ export default function ReportAbsenceScreen() {
                   ALL FACULTY ({matchingTeachers.length})
                 </Text>
                 <View style={[styles.cardGroup, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                  <SnowCapTrim />
                   {matchingTeachers.map((teacher, index) => {
                     const isLast = index === matchingTeachers.length - 1;
                     return (

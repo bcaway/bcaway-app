@@ -20,6 +20,9 @@ import { formatTimeRange } from '../../src/utils/time';
 import { AbsenceListItem } from '../../src/components/common/AbsenceListItem';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { BCAwayLoading } from '../../src/components/common/BCAwayLoading';
+import { SnowfallOverlay } from '../../src/components/holiday/SnowfallOverlay';
+import { ChristmasLightsBar } from '../../src/components/holiday/ChristmasLightsBar';
+import { HollySprig, SnowCapTrim } from '../../src/components/holiday/HolidayDecor';
 
 export default function PeriodDetailScreen() {
   const router = useRouter();
@@ -91,6 +94,8 @@ export default function PeriodDetailScreen() {
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <SnowfallOverlay density="light" />
+      <ChristmasLightsBar compact />
       {/* Navigation Bar for non-iOS (on iOS sheet popouts, swipe down dismisses) */}
       {Platform.OS !== 'ios' && (
         <View style={[styles.navBar, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
@@ -137,9 +142,12 @@ export default function PeriodDetailScreen() {
           {/* Period Header */}
           <View style={[styles.heroHeader, { borderBottomColor: colors.border }]}>
             <View style={styles.titleRow}>
-              <Text style={[styles.title, { color: colors.textPrimary }]}>{displayTitle}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={[styles.title, { color: colors.textPrimary }]}>{displayTitle}</Text>
+                <HollySprig size={20} />
+              </View>
               {Platform.OS === 'ios' && isCurrentPeriod && (
-                <Text style={[styles.nowText, { color: colors.primary }]}>In progress</Text>
+                <Text style={[styles.nowText, { color: colors.primary }]}>❄️ In progress</Text>
               )}
             </View>
             <View style={styles.metaRow}>
@@ -181,8 +189,9 @@ export default function PeriodDetailScreen() {
                 {/* Starred Absences for this period */}
                 {starredPeriodAbsences.length > 0 && (
                   <View style={styles.subSection}>
-                    <Text style={[styles.subSectionHeading, { color: colors.textSecondary }]}>STARRED FACULTY</Text>
-                    <View style={[styles.ledger, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                    <Text style={[styles.subSectionHeading, { color: colors.star }]}>⭐ STARRED FACULTY</Text>
+                    <View style={[styles.ledger, { backgroundColor: colors.card, borderColor: colors.borderStrong }]}>
+                      <SnowCapTrim />
                       {starredPeriodAbsences.map((item, index) => (
                         <AbsenceListItem
                           key={`period-starred-${item.teacher}-${index}`}
@@ -199,9 +208,10 @@ export default function PeriodDetailScreen() {
                 {otherPeriodAbsences.length > 0 && (
                   <View style={styles.subSectionOther}>
                     {starredPeriodAbsences.length > 0 && (
-                      <Text style={[styles.subSectionHeading, { color: colors.textSecondary }]}>OTHER FACULTY</Text>
+                      <Text style={[styles.subSectionHeading, { color: colors.textSecondary }]}>❄️ OTHER FACULTY</Text>
                     )}
                     <View style={[styles.ledger, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                      <SnowCapTrim />
                       {otherPeriodAbsences.map((item, index) => (
                         <AbsenceListItem
                           key={`period-other-${item.teacher}-${index}`}
@@ -216,8 +226,9 @@ export default function PeriodDetailScreen() {
               </View>
             ) : (
               <View style={[styles.emptyBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <SnowCapTrim />
                 <EmptyState
-                  icon="🎉"
+                  icon="🎄"
                   title="No teachers absent"
                   subtitle={`All teachers are present for ${displayTitle} today.`}
                 />

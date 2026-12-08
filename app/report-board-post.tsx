@@ -24,6 +24,9 @@ import {
   PeriodSelectorCard,
   PeriodSelectionMode,
 } from '../src/components/board/PeriodSelectorCard';
+import { SnowfallOverlay } from '../src/components/holiday/SnowfallOverlay';
+import { ChristmasLightsBar } from '../src/components/holiday/ChristmasLightsBar';
+import { HollySprig, SnowCapTrim } from '../src/components/holiday/HolidayDecor';
 
 export default function ReportBoardPostScreen() {
   const router = useRouter();
@@ -110,6 +113,8 @@ export default function ReportBoardPostScreen() {
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <SnowfallOverlay density="light" />
+      <ChristmasLightsBar compact />
       <View style={[styles.header, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
         <View style={styles.headerRow}>
           {Platform.OS !== 'ios' && (
@@ -122,8 +127,9 @@ export default function ReportBoardPostScreen() {
               <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
             </TouchableOpacity>
           )}
-          <View style={styles.headerTitles}>
+          <View style={[styles.headerTitles, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
             <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Report Absence</Text>
+            <HollySprig size={20} />
           </View>
         </View>
       </View>
@@ -152,6 +158,7 @@ export default function ReportBoardPostScreen() {
             <View style={styles.section}>
               <Text style={[styles.sectionHeading, { color: colors.textSecondary }]}>REPORTED ENTRY</Text>
               <View style={[styles.cardGroup, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <SnowCapTrim />
                 <View style={styles.summaryRow}>
                   <Text style={[styles.summaryTeacher, { color: colors.textPrimary }]}>{post.teacherName}</Text>
                   <Text style={[styles.summaryPeriods, { color: colors.textSecondary }]}>

@@ -17,6 +17,9 @@ import { AbsenceListItem } from '../../src/components/common/AbsenceListItem';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { BCAwayLoading } from '../../src/components/common/BCAwayLoading';
 import { Ionicons } from '@expo/vector-icons';
+import { SnowfallOverlay } from '../../src/components/holiday/SnowfallOverlay';
+import { ChristmasLightsBar } from '../../src/components/holiday/ChristmasLightsBar';
+import { HollySprig, SnowCapTrim } from '../../src/components/holiday/HolidayDecor';
 
 export default function AbsencesScreen() {
   const insets = useSafeAreaInsets();
@@ -76,12 +79,17 @@ export default function AbsencesScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+      <SnowfallOverlay density="light" />
+      <ChristmasLightsBar compact />
       <View style={styles.header}>
         <View style={styles.wrapper}>
-          <Text style={[styles.dateCaption, { color: colors.textSecondary }]}>
-            {todayDateStr.toUpperCase()}
+          <Text style={[styles.dateCaption, { color: colors.festiveGreen }]}>
+            ❄️ {todayDateStr.toUpperCase()}
           </Text>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>Absences</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={[styles.title, { color: colors.textPrimary }]}>Absences</Text>
+            <HollySprig size={22} />
+          </View>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             {syncMetadata && !syncMetadata.isUpdatedForToday
               ? "Teacher absences for today haven't been updated"
@@ -95,7 +103,7 @@ export default function AbsencesScreen() {
             <Ionicons
               name="search"
               size={18}
-              color={colors.textSecondary}
+              color={colors.primary}
               style={styles.searchIcon}
             />
             <TextInput
@@ -171,8 +179,9 @@ export default function AbsencesScreen() {
               {/* Starred Faculty Section */}
               {filteredStarred.length > 0 && (
                 <View style={styles.section}>
-                  <Text style={[styles.sectionHeading, { color: colors.textSecondary }]}>Starred Faculty</Text>
-                  <View style={[styles.ledger, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                  <Text style={[styles.sectionHeading, { color: colors.star }]}>⭐ Starred Faculty</Text>
+                  <View style={[styles.ledger, { backgroundColor: colors.card, borderColor: colors.borderStrong }]}>
+                    <SnowCapTrim />
                     {filteredStarred.map((teacher, index) => (
                       <AbsenceListItem
                         key={`starred-${teacher.teacher}-${index}`}
@@ -189,9 +198,10 @@ export default function AbsencesScreen() {
               {filteredOther.length > 0 && (
                 <View style={styles.section}>
                   {filteredStarred.length > 0 && (
-                    <Text style={[styles.sectionHeading, { color: colors.textSecondary }]}>Other Faculty</Text>
+                    <Text style={[styles.sectionHeading, { color: colors.textSecondary }]}>❄️ Other Faculty</Text>
                   )}
                   <View style={[styles.ledger, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                    <SnowCapTrim />
                     {filteredOther.map((teacher, index) => (
                       <AbsenceListItem
                         key={`other-${teacher.teacher}-${index}`}
@@ -206,13 +216,14 @@ export default function AbsencesScreen() {
             </View>
           ) : (
             <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <SnowCapTrim />
               <EmptyState
                 icon={
                   searchQuery
-                    ? '🔍'
+                    ? '❄️'
                     : syncMetadata && !syncMetadata.isUpdatedForToday
-                    ? '📋'
-                    : '🎉'
+                    ? '📜'
+                    : '🎄'
                 }
                 title={
                   searchQuery

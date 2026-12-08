@@ -18,6 +18,9 @@ import * as Haptics from 'expo-haptics';
 import { useData } from '../src/context/DataContext';
 import { useTheme } from '../src/context/ThemeContext';
 import { Teacher } from '../src/types';
+import { SnowfallOverlay } from '../src/components/holiday/SnowfallOverlay';
+import { ChristmasLightsBar } from '../src/components/holiday/ChristmasLightsBar';
+import { HollySprig, SnowCapTrim } from '../src/components/holiday/HolidayDecor';
 
 const REQUEST_TEACHER_URL = 'https://www.bcaway.app/requestteacher';
 
@@ -123,6 +126,8 @@ export default function StarredTeachersScreen() {
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <SnowfallOverlay density="light" />
+      <ChristmasLightsBar compact />
       {/* Top Header */}
       <View style={[styles.header, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
         <View style={styles.headerRow}>
@@ -136,8 +141,9 @@ export default function StarredTeachersScreen() {
               <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
             </TouchableOpacity>
           )}
-          <View style={styles.headerTitles}>
+          <View style={[styles.headerTitles, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
             <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Starred Teachers</Text>
+            <HollySprig size={20} />
           </View>
         </View>
 
@@ -206,8 +212,9 @@ export default function StarredTeachersScreen() {
           <View>
             {starredList.length > 0 && (
               <View style={styles.section}>
-                <Text style={[styles.sectionHeading, { color: colors.textSecondary }]}>STARRED ({starredList.length})</Text>
-                <View style={[styles.cardGroup, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Text style={[styles.sectionHeading, { color: colors.star }]}>⭐ STARRED ({starredList.length})</Text>
+                <View style={[styles.cardGroup, { backgroundColor: colors.card, borderColor: colors.borderStrong }]}>
+                  <SnowCapTrim />
                   {starredList.map((teacher, index) =>
                     renderTeacherRow(teacher, index, starredList.length)
                   )}
@@ -219,10 +226,11 @@ export default function StarredTeachersScreen() {
               <View style={styles.section}>
                 {starredList.length > 0 && (
                   <Text style={[styles.sectionHeading, { color: colors.textSecondary }]}>
-                    {searchQuery.trim() ? 'OTHER FACULTY' : 'ALL FACULTY'}
+                    {searchQuery.trim() ? '❄️ OTHER FACULTY' : '❄️ ALL FACULTY'}
                   </Text>
                 )}
                 <View style={[styles.cardGroup, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                  <SnowCapTrim />
                   {unstarredList.map((teacher, index) =>
                     renderTeacherRow(teacher, index, unstarredList.length)
                   )}

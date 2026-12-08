@@ -97,7 +97,7 @@ export function PeriodCard({
       <View style={styles.statusCol}>
         {isCurrentPeriod && (
           <View style={styles.nowBadge}>
-            <Text style={[styles.nowText, { color: colors.primary }]}>Now</Text>
+            <Text style={[styles.nowText, { color: colors.primary }]}>❄️ Now</Text>
             {remainingText ? (
               <Text style={[styles.remainingText, { color: colors.textSecondary }]}>• {remainingText}</Text>
             ) : null}

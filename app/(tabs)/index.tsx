@@ -22,6 +22,13 @@ import { TodaySchedule } from '../../src/components/schedule/TodaySchedule';
 import { PeriodWithStatus } from '../../src/types';
 import { BCAwayLogo } from '../../src/components/common/BCAwayLogo';
 import { LoadingScreen } from '../../src/components/common/LoadingScreen';
+import { SnowfallOverlay } from '../../src/components/holiday/SnowfallOverlay';
+import { ChristmasLightsBar } from '../../src/components/holiday/ChristmasLightsBar';
+import {
+  CandyCaneStripe,
+  HollySprig,
+  SnowCapTrim,
+} from '../../src/components/holiday/HolidayDecor';
 
 export default function TodayScreen() {
   const router = useRouter();
@@ -110,12 +117,16 @@ export default function TodayScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <SnowfallOverlay density="medium" />
+      <View style={{ paddingTop: insets.top }}>
+        <ChristmasLightsBar />
+      </View>
       <ScrollView
-        style={[styles.container, { backgroundColor: colors.background }]}
+        style={[styles.container, { backgroundColor: 'transparent' }]}
         contentContainerStyle={[
           styles.content,
           {
-            paddingTop: Math.max(insets.top, 16) + 16,
+            paddingTop: 10,
             paddingLeft: Math.max(insets.left, 20),
             paddingRight: Math.max(insets.right, 20),
           },
@@ -130,17 +141,21 @@ export default function TodayScreen() {
         }
       >
         <View style={styles.wrapper}>
-          {/* Centered Brand Header + Greeting */}
+          {/* Centered Snowglobe Brand Header + Festive Greeting */}
           <View style={styles.header}>
-            <BCAwayLogo width={54} color={colors.primary} />
-            <Text style={[styles.greeting, { color: colors.textPrimary }]}>{greeting}</Text>
+            <BCAwayLogo width={84} />
+            <Text style={[styles.greeting, { color: colors.textPrimary }]}>
+              {greeting.replace('👋', '🎄')}
+            </Text>
           </View>
 
           {/* Section: Teacher Absences */}
           <View style={styles.sectionHeaderRow}>
             <View style={styles.sectionTitleGroup}>
-              <Ionicons name="people-outline" size={16} color={colors.textSecondary} style={{ marginRight: 6 }} />
-              <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Teacher Absences</Text>
+              <HollySprig size={18} />
+              <Text style={[styles.sectionTitle, { color: colors.textSecondary, marginLeft: 6 }]}>
+                Teacher Absences
+              </Text>
             </View>
             <TouchableOpacity
               style={styles.allAbsencesButton}
@@ -154,7 +169,10 @@ export default function TodayScreen() {
           </View>
 
           {/* Teacher Absences Hero Card */}
-          <View style={[styles.heroCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <View style={[styles.heroCard, { backgroundColor: colors.card, borderColor: colors.borderStrong }]}>
+            <CandyCaneStripe height={4} />
+            <SnowCapTrim />
+            <View style={styles.heroCardBody}>
             {absencesError ? (
               <View style={styles.heroEmpty}>
                 <Text style={styles.heroEmoji}>⚠️</Text>
@@ -170,8 +188,8 @@ export default function TodayScreen() {
                 }}
                 activeOpacity={0.7}
               >
-                <View style={[styles.starPromptIconCircle, { backgroundColor: colors.surfaceSubtle }]}>
-                  <Ionicons name="star" size={26} color={colors.textMuted} />
+                <View style={[styles.starPromptIconCircle, { backgroundColor: colors.starBg }]}>
+                  <Ionicons name="star" size={26} color={colors.star} />
                 </View>
                 <Text style={[styles.starPromptTitle, { color: colors.textPrimary }]}>Track Your Teachers</Text>
                 <View style={[styles.starPromptButton, { backgroundColor: colors.primarySubtle }]}>
@@ -190,7 +208,7 @@ export default function TodayScreen() {
                 <View style={styles.heroMain}>
                   <View style={styles.heroTextGroup}>
                     <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>{firstAbsent.teacher}</Text>
-                    <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>{formatPeriodsImpacted(firstAbsent.periodsImpacted)}</Text>
+                    <Text style={[styles.heroSubtitle, { color: colors.textSecondary, textAlign: 'left' }]}>{formatPeriodsImpacted(firstAbsent.periodsImpacted)}</Text>
                   </View>
                 </View>
 
@@ -215,9 +233,9 @@ export default function TodayScreen() {
               </TouchableOpacity>
             ) : schedule && !schedule.hasSchool ? (
               <View style={styles.heroEmpty}>
-                <Text style={styles.heroEmoji}>🎉</Text>
+                <Text style={styles.heroEmoji}>🎄</Text>
                 <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>No School Today</Text>
-                <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>Enjoy your day off!</Text>
+                <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>Enjoy your cozy holiday off!</Text>
               </View>
             ) : syncMetadata && !syncMetadata.isUpdatedForToday ? (
               <TouchableOpacity
@@ -228,7 +246,7 @@ export default function TodayScreen() {
                 }}
                 activeOpacity={0.7}
               >
-                <Text style={styles.heroEmoji}>📋</Text>
+                <Text style={styles.heroEmoji}>📜</Text>
                 <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>Absences Not Updated Yet</Text>
                 <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
                   Teacher absences for today haven't been updated
@@ -236,7 +254,7 @@ export default function TodayScreen() {
               </TouchableOpacity>
             ) : absentTeachers.length === 0 ? (
               <View style={styles.heroEmpty}>
-                <Text style={styles.heroEmoji}>🎉</Text>
+                <Text style={styles.heroEmoji}>⛄️</Text>
                 <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>No Absences Today</Text>
                 <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>No faculty absences reported today</Text>
               </View>
@@ -249,13 +267,14 @@ export default function TodayScreen() {
                 }}
                 activeOpacity={0.7}
               >
-                <Text style={styles.heroEmoji}>🎉</Text>
+                <Text style={styles.heroEmoji}>🎁</Text>
                 <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>Your Teachers are Present</Text>
                 <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
                   {`None of your starred teachers are absent today (${absentTeachers.length} other ${absentTeachers.length === 1 ? 'teacher' : 'teachers'} absent)`}
                 </Text>
               </TouchableOpacity>
             )}
+            </View>
           </View>
 
           {/* Upcoming Starred Absence Preview (from Absence Board) */}
@@ -264,8 +283,8 @@ export default function TodayScreen() {
               style={[
                 styles.boardTeaserCard,
                 {
-                  backgroundColor: colors.primarySubtle,
-                  borderColor: colors.border,
+                  backgroundColor: colors.festiveGreenSubtle,
+                  borderColor: colors.presentBorder,
                 },
               ]}
               onPress={() => {
@@ -275,12 +294,12 @@ export default function TodayScreen() {
               activeOpacity={0.75}
             >
               <View style={[styles.boardTeaserIconCircle, { backgroundColor: colors.card }]}>
-                <Ionicons name="calendar" size={18} color={colors.primary} />
+                <Ionicons name="gift" size={18} color={colors.primary} />
               </View>
               <View style={styles.boardTeaserTextGroup}>
                 <View style={styles.boardTeaserHeaderRow}>
-                  <Text style={[styles.boardTeaserBadge, { color: colors.primary }]}>
-                    UPCOMING ON BOARD
+                  <Text style={[styles.boardTeaserBadge, { color: colors.present }]}>
+                    ❄️ UPCOMING ON BOARD
                   </Text>
                   <Text style={[styles.boardTeaserDate, { color: colors.textSecondary }]}>
                     {(() => {
@@ -303,14 +322,14 @@ export default function TodayScreen() {
                     : ''}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+              <Ionicons name="chevron-forward" size={16} color={colors.present} />
             </TouchableOpacity>
           )}
 
           {/* Section: Today's Schedule */}
           <View style={[styles.sectionHeaderRow, { marginTop: 28 }]}>
             <View style={styles.sectionTitleGroup}>
-              <Ionicons name="time-outline" size={16} color={colors.textSecondary} style={{ marginRight: 6 }} />
+              <Ionicons name="snow" size={16} color={colors.frostBlue} style={{ marginRight: 6 }} />
               <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Today's Schedule</Text>
             </View>
             {currentPeriod ? (
@@ -353,12 +372,12 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginBottom: 32,
+    marginBottom: 26,
   },
   greeting: {
     fontSize: 28,
     fontWeight: '800',
-    marginTop: 14,
+    marginTop: 10,
     letterSpacing: -0.6,
   },
   sectionHeaderRow: {
@@ -388,9 +407,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   heroCard: {
-    padding: 16,
-    borderRadius: 12,
+    borderRadius: 16,
     borderWidth: 1,
+    overflow: 'hidden',
+  },
+  heroCardBody: {
+    padding: 16,
   },
   starPromptContainer: {
     paddingVertical: 14,

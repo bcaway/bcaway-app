@@ -43,8 +43,8 @@ export default function TabLayout() {
         headerShown: false,
         tabBarStyle: {
           backgroundColor: colors.card,
-          borderTopColor: colors.border,
-          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopColor: colors.festiveGreen,
+          borderTopWidth: 1.5,
           elevation: 0,
           shadowOpacity: 0,
           height: 64 + insets.bottom,

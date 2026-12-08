@@ -1,8 +1,124 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 818 348" width="818" height="348" fill="none">
-  <!-- Bottom rod -->
-  <rect x="0" y="229" width="409" height="119" rx="59.5" fill="#4A86E8" />
-  <!-- Middle rod -->
-  <rect x="90" y="106" width="409" height="119" rx="59.5" fill="#4A86E8" />
-  <!-- Tilted rod -->
-  <rect x="425" y="66" width="409" height="119" rx="59.5" fill="#4A86E8" transform="rotate(27, 629.5, 125.3)" />
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="logoSky" cx="42%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#1E4B8F" />
+      <stop offset="48%" stop-color="#123266" />
+      <stop offset="85%" stop-color="#0B1F44" />
+      <stop offset="100%" stop-color="#071530" />
+    </radialGradient>
+    <radialGradient id="logoFrost" cx="50%" cy="82%" r="55%">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.55" />
+      <stop offset="55%" stop-color="#7DD3FC" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="logoPill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#93C5FD" />
+      <stop offset="28%" stop-color="#4A86E8" />
+      <stop offset="82%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <linearGradient id="logoIcicle" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.96" />
+      <stop offset="55%" stop-color="#7DD3FC" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.45" />
+    </linearGradient>
+    <linearGradient id="logoSnow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#E0F2FE" />
+      <stop offset="100%" stop-color="#BAE6FD" />
+    </linearGradient>
+    <linearGradient id="logoShine" x1="18%" y1="8%" x2="72%" y2="85%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65" />
+      <stop offset="35%" stop-color="#E0F2FE" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="logoBase" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7F1D1D" />
+      <stop offset="25%" stop-color="#B91C1C" />
+      <stop offset="50%" stop-color="#DC2626" />
+      <stop offset="78%" stop-color="#B91C1C" />
+      <stop offset="100%" stop-color="#7F1D1D" />
+    </linearGradient>
+    <linearGradient id="logoGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B45309" />
+      <stop offset="28%" stop-color="#FBBF24" />
+      <stop offset="52%" stop-color="#FDE68A" />
+      <stop offset="76%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#92400E" />
+    </linearGradient>
+    <clipPath id="logoClip">
+      <circle cx="256" cy="222" r="196" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#logoClip)">
+    <circle cx="256" cy="222" r="196" fill="url(#logoSky)" />
+    <circle cx="256" cy="222" r="196" fill="url(#logoFrost)" />
+
+    <g fill="#E0F2FE">
+      <circle cx="145" cy="95" r="2.5" opacity="0.85" />
+      <circle cx="215" cy="70" r="2" opacity="0.75" />
+      <circle cx="310" cy="76" r="2.5" opacity="0.8" />
+      <circle cx="375" cy="110" r="2.2" opacity="0.75" />
+    </g>
+
+    <path d="M48 340 Q160 302 260 330 Q365 298 465 338 L465 430 L48 430 Z" fill="#BAE6FD" opacity="0.75" />
+
+    <!-- Exact 3-pill BCAway mark frozen in ice -->
+    <g transform="translate(105, 147) scale(0.37)">
+      <path d="M55 344 L68 418 L82 344 Z" fill="url(#logoIcicle)" />
+      <path d="M168 346 L183 438 L198 346 Z" fill="url(#logoIcicle)" />
+      <path d="M312 346 L325 424 L339 346 Z" fill="url(#logoIcicle)" />
+      <path d="M148 223 L158 265 L168 223 Z" fill="url(#logoIcicle)" />
+      <path d="M372 223 L384 278 L396 223 Z" fill="url(#logoIcicle)" />
+      <path d="M510 155 L521 224 L533 166 Z" fill="url(#logoIcicle)" />
+      <path d="M598 198 L611 278 L624 210 Z" fill="url(#logoIcicle)" />
+      <path d="M688 242 L698 302 L710 253 Z" fill="url(#logoIcicle)" />
+
+      <rect x="0" y="229" width="409" height="119" rx="59.5" fill="url(#logoPill)" stroke="#E0F2FE" stroke-width="6" />
+      <path d="M34 252 Q72 222 140 229 Q210 225 290 229 Q355 224 382 252 Q365 266 330 256 Q275 268 215 254 Q150 268 95 256 Q55 266 34 252 Z" fill="#FFFFFF" opacity="0.92" />
+
+      <rect x="90" y="106" width="409" height="119" rx="59.5" fill="url(#logoPill)" stroke="#E0F2FE" stroke-width="6" />
+      <path d="M124 129 Q168 98 240 106 Q315 100 390 106 Q452 101 472 130 Q450 144 410 133 Q350 145 290 132 Q230 145 170 133 Q142 142 124 129 Z" fill="#FFFFFF" opacity="0.95" />
+
+      <g transform="rotate(27, 629.5, 125.3)">
+        <rect x="425" y="66" width="409" height="119" rx="59.5" fill="url(#logoPill)" stroke="#E0F2FE" stroke-width="6" />
+        <path d="M460 88 Q505 60 585 66 Q665 62 745 66 Q792 65 808 92 Q784 105 745 94 Q685 106 620 93 Q555 106 495 94 Q472 100 460 88 Z" fill="#FFFFFF" opacity="0.95" />
+      </g>
+    </g>
+
+    <path d="M52 352 Q155 322 256 342 Q360 322 460 352 L460 432 L52 432 Z" fill="url(#logoSnow)" />
+
+    <g fill="#FFFFFF">
+      <circle cx="105" cy="175" r="5" opacity="0.9" />
+      <circle cx="145" cy="272" r="4" opacity="0.85" />
+      <circle cx="278" cy="128" r="5.5" opacity="0.92" />
+      <circle cx="360" cy="252" r="5" opacity="0.88" />
+      <circle cx="406" cy="180" r="4.5" opacity="0.85" />
+      <circle cx="215" cy="312" r="5" opacity="0.9" />
+      <circle cx="310" cy="318" r="4" opacity="0.85" />
+      <path d="M155 112 L155 132 M145 122 L165 122 M148 115 L162 129 M162 115 L148 129" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+      <path d="M368 140 L368 158 M359 149 L377 149 M362 143 L374 155 M374 143 L362 155" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round" opacity="0.9" />
+    </g>
+
+    <circle cx="256" cy="222" r="193" fill="none" stroke="#E0F2FE" stroke-width="10" opacity="0.32" />
+    <path d="M102 142 A180 180 0 0 1 288 46" fill="none" stroke="url(#logoShine)" stroke-width="18" stroke-linecap="round" />
+    <path d="M356 338 A162 162 0 0 0 418 258" fill="none" stroke="#BAE6FD" stroke-width="8" stroke-linecap="round" opacity="0.32" />
+  </g>
+
+  <circle cx="256" cy="222" r="196" fill="none" stroke="#93C5FD" stroke-width="6" opacity="0.95" />
+  <circle cx="256" cy="222" r="192" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.7" />
+
+  <!-- Pedestal base -->
+  <path d="M118 386 Q256 410 394 386 L404 404 Q256 428 108 404 Z" fill="url(#logoGold)" />
+  <path d="M114 400 Q256 426 398 400 L420 454 Q256 478 92 454 Z" fill="url(#logoBase)" />
+  <path d="M92 450 Q256 474 420 450 L424 462 Q256 486 88 462 Z" fill="url(#logoGold)" />
+  <path d="M120 386 Q165 400 206 394 Q256 405 308 395 Q350 400 392 386 Q376 398 340 402 Q298 409 256 406 Q212 409 172 402 Q136 398 120 386 Z" fill="#FFFFFF" opacity="0.95" />
+  <g transform="translate(256, 435)">
+    <path d="M-20 -3 Q-11 -13 0 -3 Q-10 7 -20 -3 Z" fill="#16A34A" />
+    <path d="M20 -3 Q11 -13 0 -3 Q10 7 20 -3 Z" fill="#15803D" />
+    <circle cx="-4" cy="1" r="4.5" fill="#FDE047" />
+    <circle cx="4.5" cy="1.5" r="4" fill="#FBBF24" />
+    <circle cx="0" cy="-4" r="4.5" fill="#FEF08A" />
+  </g>
 </svg>

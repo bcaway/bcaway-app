@@ -6,6 +6,7 @@ import { PeriodCard } from './PeriodCard';
 import { EmptyState } from '../ui/EmptyState';
 import { PeriodWithStatus, SchedulePeriod } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
+import { SnowCapTrim } from '../holiday/HolidayDecor';
 
 interface TodayScheduleProps {
   periods: PeriodWithStatus[];
@@ -41,10 +42,11 @@ export function TodaySchedule({ periods, isLoading, error, onPeriodPress }: Toda
   if (periods.length === 0) {
     return (
       <View style={[styles.emptyBox, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+        <SnowCapTrim />
         <EmptyState
-          icon="🎉"
+          icon="🎄"
           title="No School Today"
-          subtitle="No periods scheduled for today. Enjoy your day off!"
+          subtitle="No periods scheduled for today. Enjoy your winter break!"
         />
       </View>
     );
@@ -59,7 +61,8 @@ export function TodaySchedule({ periods, isLoading, error, onPeriodPress }: Toda
   };
 
   return (
-    <View style={[styles.ledgerContainer, { borderColor: colors.border, backgroundColor: colors.card }]}>
+    <View style={[styles.ledgerContainer, { borderColor: colors.borderStrong, backgroundColor: colors.card }]}>
+      <SnowCapTrim />
       {periods.map((item, index) => (
         <PeriodCard
           key={item.period.period}

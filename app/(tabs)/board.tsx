@@ -24,6 +24,9 @@ import { EmptyState } from '../../src/components/ui/EmptyState';
 import { BCAwayLoading } from '../../src/components/common/BCAwayLoading';
 import { formatPeriodsImpacted } from '../../src/services/absenceService';
 import { AbsenceBoardPost } from '../../src/types';
+import { SnowfallOverlay } from '../../src/components/holiday/SnowfallOverlay';
+import { ChristmasLightsBar } from '../../src/components/holiday/ChristmasLightsBar';
+import { CandyCaneStripe, HollySprig, SnowCapTrim } from '../../src/components/holiday/HolidayDecor';
 
 export default function BoardScreen() {
   const router = useRouter();
@@ -177,13 +180,18 @@ export default function BoardScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+      <SnowfallOverlay density="light" />
+      <ChristmasLightsBar compact />
       <View style={styles.header}>
         <View style={styles.wrapper}>
-          <Text style={[styles.dateCaption, { color: colors.textSecondary }]}>
-            UPCOMING ABSENCES
+          <Text style={[styles.dateCaption, { color: colors.festiveGreen }]}>
+            🎁 UPCOMING ABSENCES
           </Text>
           <View style={styles.titleRow}>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Board</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text style={[styles.title, { color: colors.textPrimary }]}>Board</Text>
+              <HollySprig size={22} />
+            </View>
             <TouchableOpacity
               style={[
                 styles.addButton,
@@ -221,7 +229,7 @@ export default function BoardScreen() {
             <Ionicons
               name="search"
               size={18}
-              color={colors.textSecondary}
+              color={colors.primary}
               style={styles.searchIcon}
             />
             <TextInput
@@ -292,10 +300,12 @@ export default function BoardScreen() {
             <View>
               {groupedByDate.map(group => (
                 <View key={group.dateKey} style={styles.section}>
-                  <Text style={[styles.sectionHeading, { color: colors.textSecondary }]}>
-                    {group.label}
+                  <Text style={[styles.sectionHeading, { color: colors.festiveGreen }]}>
+                    ❄️ {group.label}
                   </Text>
-                  <View style={[styles.ledger, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                  <View style={[styles.ledger, { backgroundColor: colors.card, borderColor: colors.borderStrong }]}>
+                    <CandyCaneStripe height={3} />
+                    <SnowCapTrim />
                     {group.posts.map((post, index) => {
                       const formattedPeriods = formatPeriodsImpacted(post.periodsImpacted);
                       const isAllDay = formattedPeriods.toLowerCase() === 'all day';
@@ -362,8 +372,9 @@ export default function BoardScreen() {
             </View>
           ) : (
             <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <SnowCapTrim />
               <EmptyState
-                icon={searchQuery ? '🔍' : '📋'}
+                icon={searchQuery ? '❄️' : '🎁'}
                 title={searchQuery ? 'No matching faculty' : 'No upcoming absences'}
                 subtitle={
                   searchQuery

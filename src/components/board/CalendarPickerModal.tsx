@@ -23,6 +23,7 @@ import {
 } from 'date-fns';
 import { useTheme } from '../../context/ThemeContext';
 import { getTodayDateStringNY } from '../../services/absenceBoardService';
+import { CandyCaneStripe, SnowCapTrim } from '../holiday/HolidayDecor';
 
 interface CalendarPickerModalProps {
   visible: boolean;
@@ -110,9 +111,11 @@ export function CalendarPickerModal({
       <TouchableWithoutFeedback onPress={onClose}>
         <View style={styles.overlay}>
           <TouchableWithoutFeedback>
-            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.borderStrong }]}>
+              <CandyCaneStripe height={4} />
+              <SnowCapTrim />
               {/* Header */}
-              <View style={styles.header}>
+              <View style={[styles.header, { marginTop: 6 }]}>
                 <TouchableOpacity
                   onPress={() => {
                     if (!canGoPrev) return;
@@ -127,7 +130,7 @@ export function CalendarPickerModal({
                 </TouchableOpacity>
 
                 <Text style={[styles.monthTitle, { color: colors.textPrimary }]}>
-                  {format(displayMonth, 'MMMM yyyy')}
+                  ❄️ {format(displayMonth, 'MMMM yyyy')}
                 </Text>
 
                 <TouchableOpacity
@@ -235,7 +238,6 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     borderRadius: 20,
     borderWidth: 1,
-    paddingTop: 16,
     overflow: 'hidden',
     ...Platform.select({
       ios: {

@@ -2,6 +2,8 @@ import React from 'react';
 import { Link, Stack } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../src/context/ThemeContext';
+import { BCAwayLogo } from '../src/components/common/BCAwayLogo';
+import { SnowfallOverlay } from '../src/components/holiday/SnowfallOverlay';
 
 export default function NotFoundScreen() {
   const { colors } = useTheme();
@@ -10,8 +12,10 @@ export default function NotFoundScreen() {
     <>
       <Stack.Screen options={{ title: 'Not Found', headerShown: false }} />
       <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Page not found</Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>This screen does not exist.</Text>
+        <SnowfallOverlay density="light" />
+        <BCAwayLogo width={84} style={{ marginBottom: 16 }} />
+        <Text style={[styles.title, { color: colors.textPrimary }]}>❄️ Page not found</Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Lost in the snowstorm! This screen does not exist.</Text>
 
         <Link href="/" style={[styles.link, { borderColor: colors.border, backgroundColor: colors.surface }]}>
           <Text style={[styles.linkText, { color: colors.primary }]}>← Return to Today</Text>
